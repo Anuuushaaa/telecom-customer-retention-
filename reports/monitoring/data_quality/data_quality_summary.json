@@ -1,0 +1,208 @@
+{
+    "overall_status": "PASS",
+    "reference": {
+        "status": "PASS",
+        "total_rows": 4225,
+        "valid_rows": 4225,
+        "invalid_rows": 0,
+        "invalid_rate": 0.0,
+        "labels_available": true,
+        "missing_columns": [],
+        "duplicate_columns": [],
+        "structural_errors": [],
+        "missing_values": {
+            "customerID": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "gender": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "SeniorCitizen": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "Partner": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "Dependents": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "tenure": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "PhoneService": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "MultipleLines": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "InternetService": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "OnlineSecurity": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "OnlineBackup": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "DeviceProtection": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "TechSupport": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "StreamingTV": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "StreamingMovies": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "Contract": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "PaperlessBilling": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "PaymentMethod": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "MonthlyCharges": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "TotalCharges": {
+                "missing_count": 7,
+                "missing_rate": 0.0016568047337278107
+            },
+            "Churn": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            }
+        },
+        "duplicate_customer_rows": 0,
+        "legitimate_blank_total_charges": 7,
+        "issue_counts": {},
+        "invalid_row_positions": []
+    },
+    "current": {
+        "status": "PASS",
+        "total_rows": 1409,
+        "valid_rows": 1409,
+        "invalid_rows": 0,
+        "invalid_rate": 0.0,
+        "labels_available": true,
+        "missing_columns": [],
+        "duplicate_columns": [],
+        "structural_errors": [],
+        "missing_values": {
+            "customerID": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "gender": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "SeniorCitizen": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "Partner": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "Dependents": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "tenure": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "PhoneService": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "MultipleLines": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "InternetService": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "OnlineSecurity": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "OnlineBackup": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "DeviceProtection": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "TechSupport": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "StreamingTV": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "StreamingMovies": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "Contract": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "PaperlessBilling": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "PaymentMethod": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "MonthlyCharges": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            },
+            "TotalCharges": {
+                "missing_count": 1,
+                "missing_rate": 0.0007097232079489
+            },
+            "Churn": {
+                "missing_count": 0,
+                "missing_rate": 0.0
+            }
+        },
+        "duplicate_customer_rows": 0,
+        "legitimate_blank_total_charges": 1,
+        "issue_counts": {},
+        "invalid_row_positions": []
+    },
+    "evidently_report_generated": true,
+    "evidently_skip_reason": null,
+    "evidently_metric_count": 90
+}

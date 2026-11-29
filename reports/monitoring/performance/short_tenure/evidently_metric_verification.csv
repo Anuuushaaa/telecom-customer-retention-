@@ -1,0 +1,11 @@
+evidently_metric,sklearn_metric,evidently_value,sklearn_value,absolute_error,verified
+Accuracy,accuracy,0.7016706443914081,0.7016706443914081,0.0,True
+Precision,precision,0.6796116504854369,0.6796116504854369,0.0,True
+Recall,recall,0.7035175879396985,0.7035175879396985,0.0,True
+F1Score,f1,0.691358024691358,0.691358024691358,0.0,True
+RocAuc,roc_auc,0.7796139789858383,0.7796139789858383,0.0,True
+LogLoss,log_loss,0.5645954939614513,0.5645954939614513,0.0,True
+TPR,recall,0.7035175879396985,0.7035175879396985,0.0,True
+TNR,specificity,0.7,0.7,0.0,True
+FPR,false_positive_rate,0.3,0.3,0.0,True
+FNR,false_negative_rate,0.2964824120603015,0.2964824120603015,0.0,True

@@ -1,0 +1,185 @@
+{
+    "scenario": "fiber_optic",
+    "monitoring_mode": "simulated_batch_monitoring",
+    "baseline_partition": "validation",
+    "current_partition": "validation",
+    "comparison_type": "overlapping_population_comparison",
+    "model_info": {
+        "registered_model_name": "telecom-churn-classifier",
+        "model_alias": "champion",
+        "model_version": "2",
+        "model_uri": "models:/telecom-churn-classifier/2",
+        "model_name": "xgboost",
+        "calibration_method": "sigmoid",
+        "classification_threshold": 0.5,
+        "run_id": "1121b4c5e9ec41c2a3fd5d9f7c8d2ff1",
+        "max_batch_size": 1000
+    },
+    "baseline_metrics": {
+        "rows": 1409,
+        "labels_available": true,
+        "both_classes_available": true,
+        "positive_count": 374,
+        "negative_count": 1035,
+        "actual_churn_rate": 0.2654364797728886,
+        "predicted_churn_rate": 0.21291696238466998,
+        "mean_churn_probability": 0.2636950284210555,
+        "false_positive_rate": 0.09951690821256039,
+        "false_negative_rate": 0.4732620320855615,
+        "roc_auc": 0.8397065281975769,
+        "average_precision": 0.6447737874406427,
+        "accuracy": 0.801277501774308,
+        "balanced_accuracy": 0.713610529850939,
+        "precision": 0.6566666666666666,
+        "recall": 0.5267379679144385,
+        "f1": 0.5845697329376854,
+        "specificity": 0.9004830917874396,
+        "brier_score": 0.13715621273017947,
+        "log_loss": 0.4246463894356294,
+        "true_negatives": 932,
+        "false_positives": 103,
+        "false_negatives": 177,
+        "true_positives": 197,
+        "availability_status": "AVAILABLE",
+        "availability_reason": null
+    },
+    "current_metrics": {
+        "rows": 640,
+        "labels_available": true,
+        "both_classes_available": true,
+        "positive_count": 265,
+        "negative_count": 375,
+        "actual_churn_rate": 0.4140625,
+        "predicted_churn_rate": 0.3984375,
+        "mean_churn_probability": 0.4103053488177702,
+        "false_positive_rate": 0.21066666666666667,
+        "false_negative_rate": 0.33584905660377357,
+        "roc_auc": 0.7975496855345913,
+        "average_precision": 0.7093712030654934,
+        "accuracy": 0.7375,
+        "balanced_accuracy": 0.7267421383647799,
+        "precision": 0.6901960784313725,
+        "recall": 0.6641509433962264,
+        "f1": 0.676923076923077,
+        "specificity": 0.7893333333333333,
+        "brier_score": 0.18130247432538754,
+        "log_loss": 0.5412089342026974,
+        "true_negatives": 296,
+        "false_positives": 79,
+        "false_negatives": 89,
+        "true_positives": 176,
+        "availability_status": "AVAILABLE",
+        "availability_reason": null
+    },
+    "metric_comparisons": [
+        {
+            "metric": "roc_auc",
+            "baseline_value": 0.8397065281975769,
+            "current_value": 0.7975496855345913,
+            "change": -0.04215684266298558
+        },
+        {
+            "metric": "average_precision",
+            "baseline_value": 0.6447737874406427,
+            "current_value": 0.7093712030654934,
+            "change": 0.06459741562485066
+        },
+        {
+            "metric": "accuracy",
+            "baseline_value": 0.801277501774308,
+            "current_value": 0.7375,
+            "change": -0.06377750177430797
+        },
+        {
+            "metric": "balanced_accuracy",
+            "baseline_value": 0.713610529850939,
+            "current_value": 0.7267421383647799,
+            "change": 0.013131608513840876
+        },
+        {
+            "metric": "precision",
+            "baseline_value": 0.6566666666666666,
+            "current_value": 0.6901960784313725,
+            "change": 0.03352941176470592
+        },
+        {
+            "metric": "recall",
+            "baseline_value": 0.5267379679144385,
+            "current_value": 0.6641509433962264,
+            "change": 0.13741297548178788
+        },
+        {
+            "metric": "f1",
+            "baseline_value": 0.5845697329376854,
+            "current_value": 0.676923076923077,
+            "change": 0.09235334398539152
+        },
+        {
+            "metric": "specificity",
+            "baseline_value": 0.9004830917874396,
+            "current_value": 0.7893333333333333,
+            "change": -0.11114975845410624
+        },
+        {
+            "metric": "brier_score",
+            "baseline_value": 0.13715621273017947,
+            "current_value": 0.18130247432538754,
+            "change": 0.04414626159520807
+        },
+        {
+            "metric": "log_loss",
+            "baseline_value": 0.4246463894356294,
+            "current_value": 0.5412089342026974,
+            "change": 0.11656254476706807
+        }
+    ],
+    "performance_alerts": [
+        {
+            "metric": "roc_auc",
+            "baseline_value": 0.8397065281975769,
+            "current_value": 0.7975496855345913,
+            "direction": "higher_is_better",
+            "degradation": 0.04215684266298558,
+            "warning_threshold": 0.03,
+            "critical_threshold": 0.05,
+            "status": "WARNING"
+        },
+        {
+            "metric": "recall",
+            "baseline_value": 0.5267379679144385,
+            "current_value": 0.6641509433962264,
+            "direction": "higher_is_better",
+            "degradation": -0.13741297548178788,
+            "warning_threshold": 0.05,
+            "critical_threshold": 0.1,
+            "status": "PASS"
+        },
+        {
+            "metric": "f1",
+            "baseline_value": 0.5845697329376854,
+            "current_value": 0.676923076923077,
+            "direction": "higher_is_better",
+            "degradation": -0.09235334398539152,
+            "warning_threshold": 0.05,
+            "critical_threshold": 0.1,
+            "status": "PASS"
+        },
+        {
+            "metric": "brier_score",
+            "baseline_value": 0.13715621273017947,
+            "current_value": 0.18130247432538754,
+            "direction": "lower_is_better",
+            "degradation": 0.04414626159520807,
+            "warning_threshold": 0.02,
+            "critical_threshold": 0.05,
+            "status": "WARNING"
+        }
+    ],
+    "overall_status": "WARNING",
+    "evidently_report_generated": true,
+    "evidently_metric_count": 14,
+    "evidently_skip_reason": null,
+    "evidently_verified_metric_count": 10,
+    "evidently_max_absolute_error": 0.0,
+    "dataset_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a"
+}

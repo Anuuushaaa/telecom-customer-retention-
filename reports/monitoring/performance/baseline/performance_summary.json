@@ -1,0 +1,185 @@
+{
+    "scenario": "baseline",
+    "monitoring_mode": "simulated_batch_monitoring",
+    "baseline_partition": "validation",
+    "current_partition": "validation",
+    "comparison_type": "overlapping_population_comparison",
+    "model_info": {
+        "registered_model_name": "telecom-churn-classifier",
+        "model_alias": "champion",
+        "model_version": "2",
+        "model_uri": "models:/telecom-churn-classifier/2",
+        "model_name": "xgboost",
+        "calibration_method": "sigmoid",
+        "classification_threshold": 0.5,
+        "run_id": "1121b4c5e9ec41c2a3fd5d9f7c8d2ff1",
+        "max_batch_size": 1000
+    },
+    "baseline_metrics": {
+        "rows": 1409,
+        "labels_available": true,
+        "both_classes_available": true,
+        "positive_count": 374,
+        "negative_count": 1035,
+        "actual_churn_rate": 0.2654364797728886,
+        "predicted_churn_rate": 0.21291696238466998,
+        "mean_churn_probability": 0.2636950284210555,
+        "false_positive_rate": 0.09951690821256039,
+        "false_negative_rate": 0.4732620320855615,
+        "roc_auc": 0.8397065281975769,
+        "average_precision": 0.6447737874406427,
+        "accuracy": 0.801277501774308,
+        "balanced_accuracy": 0.713610529850939,
+        "precision": 0.6566666666666666,
+        "recall": 0.5267379679144385,
+        "f1": 0.5845697329376854,
+        "specificity": 0.9004830917874396,
+        "brier_score": 0.13715621273017947,
+        "log_loss": 0.4246463894356294,
+        "true_negatives": 932,
+        "false_positives": 103,
+        "false_negatives": 177,
+        "true_positives": 197,
+        "availability_status": "AVAILABLE",
+        "availability_reason": null
+    },
+    "current_metrics": {
+        "rows": 1409,
+        "labels_available": true,
+        "both_classes_available": true,
+        "positive_count": 374,
+        "negative_count": 1035,
+        "actual_churn_rate": 0.2654364797728886,
+        "predicted_churn_rate": 0.21291696238466998,
+        "mean_churn_probability": 0.2636950284210555,
+        "false_positive_rate": 0.09951690821256039,
+        "false_negative_rate": 0.4732620320855615,
+        "roc_auc": 0.8397065281975769,
+        "average_precision": 0.6447737874406427,
+        "accuracy": 0.801277501774308,
+        "balanced_accuracy": 0.713610529850939,
+        "precision": 0.6566666666666666,
+        "recall": 0.5267379679144385,
+        "f1": 0.5845697329376854,
+        "specificity": 0.9004830917874396,
+        "brier_score": 0.13715621273017947,
+        "log_loss": 0.4246463894356294,
+        "true_negatives": 932,
+        "false_positives": 103,
+        "false_negatives": 177,
+        "true_positives": 197,
+        "availability_status": "AVAILABLE",
+        "availability_reason": null
+    },
+    "metric_comparisons": [
+        {
+            "metric": "roc_auc",
+            "baseline_value": 0.8397065281975769,
+            "current_value": 0.8397065281975769,
+            "change": 0.0
+        },
+        {
+            "metric": "average_precision",
+            "baseline_value": 0.6447737874406427,
+            "current_value": 0.6447737874406427,
+            "change": 0.0
+        },
+        {
+            "metric": "accuracy",
+            "baseline_value": 0.801277501774308,
+            "current_value": 0.801277501774308,
+            "change": 0.0
+        },
+        {
+            "metric": "balanced_accuracy",
+            "baseline_value": 0.713610529850939,
+            "current_value": 0.713610529850939,
+            "change": 0.0
+        },
+        {
+            "metric": "precision",
+            "baseline_value": 0.6566666666666666,
+            "current_value": 0.6566666666666666,
+            "change": 0.0
+        },
+        {
+            "metric": "recall",
+            "baseline_value": 0.5267379679144385,
+            "current_value": 0.5267379679144385,
+            "change": 0.0
+        },
+        {
+            "metric": "f1",
+            "baseline_value": 0.5845697329376854,
+            "current_value": 0.5845697329376854,
+            "change": 0.0
+        },
+        {
+            "metric": "specificity",
+            "baseline_value": 0.9004830917874396,
+            "current_value": 0.9004830917874396,
+            "change": 0.0
+        },
+        {
+            "metric": "brier_score",
+            "baseline_value": 0.13715621273017947,
+            "current_value": 0.13715621273017947,
+            "change": 0.0
+        },
+        {
+            "metric": "log_loss",
+            "baseline_value": 0.4246463894356294,
+            "current_value": 0.4246463894356294,
+            "change": 0.0
+        }
+    ],
+    "performance_alerts": [
+        {
+            "metric": "roc_auc",
+            "baseline_value": 0.8397065281975769,
+            "current_value": 0.8397065281975769,
+            "direction": "higher_is_better",
+            "degradation": 0.0,
+            "warning_threshold": 0.03,
+            "critical_threshold": 0.05,
+            "status": "PASS"
+        },
+        {
+            "metric": "recall",
+            "baseline_value": 0.5267379679144385,
+            "current_value": 0.5267379679144385,
+            "direction": "higher_is_better",
+            "degradation": 0.0,
+            "warning_threshold": 0.05,
+            "critical_threshold": 0.1,
+            "status": "PASS"
+        },
+        {
+            "metric": "f1",
+            "baseline_value": 0.5845697329376854,
+            "current_value": 0.5845697329376854,
+            "direction": "higher_is_better",
+            "degradation": 0.0,
+            "warning_threshold": 0.05,
+            "critical_threshold": 0.1,
+            "status": "PASS"
+        },
+        {
+            "metric": "brier_score",
+            "baseline_value": 0.13715621273017947,
+            "current_value": 0.13715621273017947,
+            "direction": "lower_is_better",
+            "degradation": 0.0,
+            "warning_threshold": 0.02,
+            "critical_threshold": 0.05,
+            "status": "PASS"
+        }
+    ],
+    "overall_status": "PASS",
+    "evidently_report_generated": true,
+    "evidently_metric_count": 14,
+    "evidently_skip_reason": null,
+    "evidently_verified_metric_count": 10,
+    "evidently_max_absolute_error": 1.1102230246251565e-16,
+    "dataset_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a"
+}

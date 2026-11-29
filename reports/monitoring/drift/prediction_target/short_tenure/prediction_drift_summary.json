@@ -1,0 +1,60 @@
+{
+    "scenario": "short_tenure",
+    "monitoring_mode": "simulated_batch_monitoring",
+    "reference_partition": "train",
+    "current_partition": "validation",
+    "model_info": {
+        "registered_model_name": "telecom-churn-classifier",
+        "model_alias": "champion",
+        "model_version": "2",
+        "model_uri": "models:/telecom-churn-classifier/2",
+        "model_name": "xgboost",
+        "calibration_method": "sigmoid",
+        "classification_threshold": 0.5,
+        "run_id": "1121b4c5e9ec41c2a3fd5d9f7c8d2ff1",
+        "max_batch_size": 1000
+    },
+    "reference_statistics": {
+        "total_rows": 4225,
+        "mean_raw_churn_probability": 0.40777189973146605,
+        "mean_churn_probability": 0.2661692067134949,
+        "median_churn_probability": 0.1809799256989369,
+        "predicted_churn_count": 915,
+        "predicted_churn_rate": 0.2165680473372781,
+        "actual_churn_count": 1121,
+        "actual_churn_rate": 0.26532544378698225,
+        "labels_available": true
+    },
+    "current_statistics": {
+        "total_rows": 419,
+        "mean_raw_churn_probability": 0.6415973588255254,
+        "mean_churn_probability": 0.45888739458980177,
+        "median_churn_probability": 0.49048887682472203,
+        "predicted_churn_count": 206,
+        "predicted_churn_rate": 0.4916467780429594,
+        "actual_churn_count": 199,
+        "actual_churn_rate": 0.47494033412887826,
+        "labels_available": true
+    },
+    "mean_probability_change": 0.19271818787630685,
+    "predicted_churn_rate_change": 0.27507873070568134,
+    "actual_churn_rate_change": 0.209614890341896,
+    "prediction_distribution_count": 3,
+    "prediction_drift_count": 3,
+    "prediction_drift_share": 1.0,
+    "prediction_status": "CRITICAL",
+    "target_available": true,
+    "target_drift_detected": true,
+    "target_status": "DRIFTED",
+    "total_distributions": 4,
+    "total_drift_count": 4,
+    "total_drift_share": 1.0,
+    "overall_distribution_status": "CRITICAL",
+    "drifted_distributions": [
+        "raw_churn_probability",
+        "churn_probability",
+        "prediction",
+        "Churn"
+    ],
+    "dataset_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a"
+}
