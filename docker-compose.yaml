@@ -92,6 +92,7 @@ services:
 
     volumes:
       - ./data/raw:/app/data/raw:ro
+      - ./reports:/app/reports:ro
 
     depends_on:
       api:
@@ -112,6 +113,26 @@ services:
       - telecom-network
 
     restart: unless-stopped
+
+  monitoring:
+    profiles:
+      - monitoring
+    build:
+      context: .
+      dockerfile: Dockerfile.monitoring
+    environment:
+      TELECOM_API_URL: "http://api:8000"
+      TELECOM_API_TIMEOUT: "60"
+      TELECOM_HEALTH_TIMEOUT: "5"
+    volumes:
+      - ./data/raw:/app/data/raw:ro
+      - ./reports:/app/reports
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - telecom-network
+    restart: "no"
 
 networks:
 

@@ -1,0 +1,6 @@
+scenario,reference_rows,current_rows,total_features,drifted_features,stable_features,drift_share,drift_percentage,numerical_drift_count,categorical_drift_count,status
+baseline,4225,1409,23,0,23,0.0,0.0,0,0,PASS
+short_tenure,4225,419,23,16,7,0.6956521739130435,69.56521739130434,5,11,CRITICAL
+month_to_month,4225,776,23,10,13,0.43478260869565216,43.47826086956522,5,5,WARNING
+fiber_optic,4225,640,23,13,10,0.5652173913043478,56.52173913043478,4,9,CRITICAL
+high_monthly_charges,4225,570,23,15,8,0.6521739130434783,65.21739130434783,5,10,CRITICAL

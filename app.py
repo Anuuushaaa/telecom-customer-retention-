@@ -12,6 +12,7 @@ from frontend.api_client import (
 from frontend.batch_dashboard import render_batch_dashboard
 from frontend.risk_dashboard import render_risk_dashboard
 from frontend.retention_dashboard import render_retention_dashboard
+from frontend.monitoring_dashboard import render_monitoring_dashboard
 
 DATA_PATH = Path("data/raw/telco_churn.csv")
 YES_NO = ["Yes", "No"]
@@ -779,8 +780,8 @@ def main():
     if model_info is None:
         st.warning("Prediction service unavailable. Check MLflow and FastAPI, then refresh service status.")
     st.divider()
-    single, batch, risk, retention = st.tabs([
-        "Single Customer", "Batch Prediction", "Risk Analytics", "Retention Simulator"
+    single, batch, risk, retention, monitoring = st.tabs([
+        "Single Customer", "Batch Prediction", "Risk Analytics", "Retention Simulator", "Model Monitoring"
     ])
     with single:
         render_single_customer(client, model_info, threshold, top_n)
@@ -790,6 +791,8 @@ def main():
         render_risk_dashboard(model_info, threshold)
     with retention:
         render_retention_dashboard(model_info, threshold)
+    with monitoring:
+        render_monitoring_dashboard(model_info)
 
 
 if __name__ == "__main__":

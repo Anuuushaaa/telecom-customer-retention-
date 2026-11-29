@@ -1,0 +1,405 @@
+{
+    "execution_id": "64b46147292e43dea1c40346d3606ba9",
+    "execution_status": "SUCCESS",
+    "monitoring_status": "CRITICAL",
+    "monitoring_mode": "simulated_batch_monitoring",
+    "started_at": "2026-11-29T16:43:47.835907+00:00",
+    "completed_at": "2026-11-29T16:44:18.558027+00:00",
+    "duration_seconds": 30.72212,
+    "stage_seconds": {
+        "dataset": 0.492181,
+        "model": 0.41339,
+        "quality": 2.626879,
+        "reference_predictions": 1.503711,
+        "validation_predictions": 0.472013,
+        "feature_drift": 12.092541,
+        "prediction_drift": 3.906442,
+        "performance": 4.670401,
+        "alerts": 0.959168
+    },
+    "dataset_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a",
+    "model_info": {
+        "registered_model_name": "telecom-churn-classifier",
+        "model_alias": "champion",
+        "model_version": "2",
+        "model_uri": "models:/telecom-churn-classifier/2",
+        "model_name": "xgboost",
+        "calibration_method": "sigmoid",
+        "classification_threshold": 0.5,
+        "run_id": "1121b4c5e9ec41c2a3fd5d9f7c8d2ff1",
+        "max_batch_size": 1000
+    },
+    "threshold_configuration": {
+        "drift_warning": 0.3,
+        "drift_critical": 0.5,
+        "roc_auc_warning": 0.03,
+        "roc_auc_critical": 0.05,
+        "recall_warning": 0.05,
+        "recall_critical": 0.1,
+        "f1_warning": 0.05,
+        "f1_critical": 0.1,
+        "brier_warning": 0.02,
+        "brier_critical": 0.05,
+        "invalid_records_warning": 0.0,
+        "invalid_records_critical": 0.05,
+        "minimum_monitoring_rows": 100
+    },
+    "reference_rows": 4225,
+    "validation_rows": 1409,
+    "prediction_rows": 5634,
+    "reserved_test_rows": 1409,
+    "total_assessments": 55,
+    "automatic_retraining": false,
+    "automatic_model_promotion": false,
+    "file_count": 87,
+    "files": {
+        "data_quality/data_quality_report.html": {
+            "sha256": "ff61b4220cf66ddfdf78281ccb9fddd1b2e0bc6bda67b465c56267a98e6b6f48",
+            "bytes": 3888019
+        },
+        "data_quality/data_quality_report.json": {
+            "sha256": "2471d6d51e756b983abd03d2745caec888777087e84e28a9403518da2812bae0",
+            "bytes": 21075
+        },
+        "data_quality/data_quality_summary.json": {
+            "sha256": "c1d77b635823470e388f1f0d8ddd7f97c73952735baea42600e84453127b7565",
+            "bytes": 6020
+        },
+        "drift/all_feature_drift_details.csv": {
+            "sha256": "8943ccb2f88c5636a7585c01bd1a2c806297b84e120cf934f602e6f6387f7e15",
+            "bytes": 10460
+        },
+        "drift/baseline/feature_drift_details.csv": {
+            "sha256": "31ce9cd82cba469368bb145400733ff087f8d2321a53ae200b5dd77badf043fd",
+            "bytes": 1860
+        },
+        "drift/baseline/feature_drift_report.html": {
+            "sha256": "a66726594d6f400f07c68f98b6cdc9f67bc40a6ceb534ec15026c2edad5908ce",
+            "bytes": 4333038
+        },
+        "drift/baseline/feature_drift_report.json": {
+            "sha256": "62587b279012e2f8b45490a4eeeef38c271bcdb1cfff330cb56e47c246187b82",
+            "bytes": 7009
+        },
+        "drift/baseline/feature_drift_summary.json": {
+            "sha256": "6bb363b0b972ab9e91325b3584b736d57f2f6eb7743b6947cc0722f554956881",
+            "bytes": 1283
+        },
+        "drift/drift_monitoring_summary.json": {
+            "sha256": "032f9bf80fff52001d5abfc1a590b53494951acfbc9617a24c47a75d995de702",
+            "bytes": 8665
+        },
+        "drift/fiber_optic/feature_drift_details.csv": {
+            "sha256": "dbe1e4b60cdb485b75cf715c7ef8989f13e9f32301bb08f7eb820c0aa564a3a9",
+            "bytes": 1836
+        },
+        "drift/fiber_optic/feature_drift_report.html": {
+            "sha256": "8b9d5560bc13cb0ed7dbe4b62f0feba887b888457a1adcbd04727d2389749779",
+            "bytes": 4321840
+        },
+        "drift/fiber_optic/feature_drift_report.json": {
+            "sha256": "e9c555b0e3b0d0903283a371a9917c29a1cc9681ca3b642ae72cc7b5404e6457",
+            "bytes": 7001
+        },
+        "drift/fiber_optic/feature_drift_summary.json": {
+            "sha256": "8dca1607fed2c0796465bdae525aacd5264a967f4aa6cc002d677838451544e7",
+            "bytes": 1323
+        },
+        "drift/high_monthly_charges/feature_drift_details.csv": {
+            "sha256": "d5e98fe19bd9a76ca9e9f63f137901ef04fb42ec78929b342638ed2ca2de73ba",
+            "bytes": 1830
+        },
+        "drift/high_monthly_charges/feature_drift_report.html": {
+            "sha256": "2af6f49e7a1768644d0e52cb4da5c278c17e9083b7ea0e1ef987b2325a46ff2e",
+            "bytes": 4322357
+        },
+        "drift/high_monthly_charges/feature_drift_report.json": {
+            "sha256": "22f47a0031653f9e404ce5b54205439724730eca008f23ddc98fd13774fefa5c",
+            "bytes": 6995
+        },
+        "drift/high_monthly_charges/feature_drift_summary.json": {
+            "sha256": "de0b06c73d0210838cb8cd59777c378995a24eb35afbd5ce7d624c51f694229b",
+            "bytes": 1332
+        },
+        "drift/month_to_month/feature_drift_details.csv": {
+            "sha256": "a34a7b7698f886ef668c0c18d668c0c169c9fe1a32cb4e1bb5b62ff513491c49",
+            "bytes": 1839
+        },
+        "drift/month_to_month/feature_drift_report.html": {
+            "sha256": "b50f6bf04f602c6d2d77f7d619b7f8bf76b0a5b8e53fa9fcd400744730077bd0",
+            "bytes": 4327060
+        },
+        "drift/month_to_month/feature_drift_report.json": {
+            "sha256": "f3ed498a0e537782a979bed50d9c0d6a63dfffab9f1235aaf5b3372ecd016de9",
+            "bytes": 7005
+        },
+        "drift/month_to_month/feature_drift_summary.json": {
+            "sha256": "32486de2518198774cca126fe8443d1a08eebd91e0e5c5506b1e2fcb3d5ea257",
+            "bytes": 1326
+        },
+        "drift/prediction_target/all_prediction_drift_details.csv": {
+            "sha256": "c5e05423e77a0f50e8ee946bddd440bc497b3886bc47fd5d5c2f858f82369006",
+            "bytes": 1869
+        },
+        "drift/prediction_target/baseline/prediction_drift_details.csv": {
+            "sha256": "73875a38a3fceac61c9408c6a585e33518fea4553496d7136329ac02c94b24ca",
+            "bytes": 403
+        },
+        "drift/prediction_target/baseline/prediction_drift_report.html": {
+            "sha256": "e3cab014c35b6db35dcc9b9351557344bc52979df825c21fb2f9dd03a4b2cb38",
+            "bytes": 3835603
+        },
+        "drift/prediction_target/baseline/prediction_drift_report.json": {
+            "sha256": "17526747e041db527ed92be0990c1cc5685f214d241e0908b8f66ff1f581e5d5",
+            "bytes": 1579
+        },
+        "drift/prediction_target/baseline/prediction_drift_summary.json": {
+            "sha256": "f73eb89b85bd85d52e970cbb869d2b644156097ea94938583272031030e5855a",
+            "bytes": 2113
+        },
+        "drift/prediction_target/fiber_optic/prediction_drift_details.csv": {
+            "sha256": "707c26dfa76835eb02370e6a095e66c2421f85fe5c7251b1f2cf0d34195be7df",
+            "bytes": 394
+        },
+        "drift/prediction_target/fiber_optic/prediction_drift_report.html": {
+            "sha256": "983749437514365e8feb46e23f5492f4029b51ddd334def29e75676b4b67338e",
+            "bytes": 3833957
+        },
+        "drift/prediction_target/fiber_optic/prediction_drift_report.json": {
+            "sha256": "58b9b57ff64dbdabb8d2597c5e5da5f98dfbaa235f89e7960950a3eb3c3227ee",
+            "bytes": 1570
+        },
+        "drift/prediction_target/fiber_optic/prediction_drift_summary.json": {
+            "sha256": "94f1d9ff29d4164b8af9c88b929c2aaadda442654b38bcb20ee77f7cd6172e8b",
+            "bytes": 2201
+        },
+        "drift/prediction_target/high_monthly_charges/prediction_drift_details.csv": {
+            "sha256": "ac446d1d69f30801242f8c3ba51f574e37dde9de687a4db1d06b15c47151a576",
+            "bytes": 396
+        },
+        "drift/prediction_target/high_monthly_charges/prediction_drift_report.html": {
+            "sha256": "ad809bbd47fb58b436f32a76a85a1d8e2d7355f9762c2e12f521b3a42947838a",
+            "bytes": 3834927
+        },
+        "drift/prediction_target/high_monthly_charges/prediction_drift_report.json": {
+            "sha256": "9964e956ee449d44ffb190fd4c73dc8d84633ac129c407b5aa12e8ac462067b0",
+            "bytes": 1572
+        },
+        "drift/prediction_target/high_monthly_charges/prediction_drift_summary.json": {
+            "sha256": "500253ac610bf2c14072d11c7b4c5cf3d445ea169810be9d3ecd576a853a5b11",
+            "bytes": 2206
+        },
+        "drift/prediction_target/month_to_month/prediction_drift_details.csv": {
+            "sha256": "a719763af169b56bad160815e06805dd59d4ed29c71a20d1566d37204410e1de",
+            "bytes": 393
+        },
+        "drift/prediction_target/month_to_month/prediction_drift_report.html": {
+            "sha256": "7c5f64940a21ef585e1adeab5a928ef752755934f21d1a032319afc13539df2a",
+            "bytes": 3834268
+        },
+        "drift/prediction_target/month_to_month/prediction_drift_report.json": {
+            "sha256": "25140bc7cb41d3282258f2b33df6a248042e194390a936a3b57f0f19043870ad",
+            "bytes": 1569
+        },
+        "drift/prediction_target/month_to_month/prediction_drift_summary.json": {
+            "sha256": "0681f280ef9d4aca13e945e3172eb186fc2eadd79d6bbaa94512b7f2a5bc47d5",
+            "bytes": 2222
+        },
+        "drift/prediction_target/prediction_drift_monitoring_summary.json": {
+            "sha256": "2113254dabc1f7e8a1d120139059a7772990536b6b93a124db3cfc9ed53d1f10",
+            "bytes": 13924
+        },
+        "drift/prediction_target/prediction_drift_scenario_comparison.csv": {
+            "sha256": "ace2213732f6a61cf7b78161a2b8a5a726c46a9f26f85103af05284da5a2a255",
+            "bytes": 783
+        },
+        "drift/prediction_target/short_tenure/prediction_drift_details.csv": {
+            "sha256": "ee11877ffff191352bf0b5f8208594a2f22d4fa80f47fd22853e94b503749d28",
+            "bytes": 394
+        },
+        "drift/prediction_target/short_tenure/prediction_drift_report.html": {
+            "sha256": "1782e11cff9e8c7e90d615c6e35c65fcc6fc3b03dd62debd21d74ccd759bd7d5",
+            "bytes": 3834580
+        },
+        "drift/prediction_target/short_tenure/prediction_drift_report.json": {
+            "sha256": "d338ce56dd6fcdd057742bd0e35018f447c79464779337f0ff4a12757329f1da",
+            "bytes": 1570
+        },
+        "drift/prediction_target/short_tenure/prediction_drift_summary.json": {
+            "sha256": "6c8036b94359ba7b28d5a2325b8e3492f464c117d7f2913e87518958c61e8d34",
+            "bytes": 2221
+        },
+        "drift/scenario_comparison.csv": {
+            "sha256": "a5f1827664dccfd701d0fc70d603639acaade12bae8c020d787e38feed3a935a",
+            "bytes": 544
+        },
+        "drift/short_tenure/feature_drift_details.csv": {
+            "sha256": "b459784d8aba8d7d1a112033b24587848ebdfccf48ec90a3878425407349aa85",
+            "bytes": 1836
+        },
+        "drift/short_tenure/feature_drift_report.html": {
+            "sha256": "fe3232a15e265a23304b9b4923420edb56d648c35ea1268d818547096853f477",
+            "bytes": 4326507
+        },
+        "drift/short_tenure/feature_drift_report.json": {
+            "sha256": "8e5b4cd8230a024f1ccdd552db05f5a1a1fe44c2d25080f90e5b78605429a2bb",
+            "bytes": 7001
+        },
+        "drift/short_tenure/feature_drift_summary.json": {
+            "sha256": "6f487856ceb8a811a4326a17be4f5e92c5b07aecb17bb48f7c5137f68fb20343",
+            "bytes": 1324
+        },
+        "performance/all_performance_alerts.csv": {
+            "sha256": "b07f4e4b5937f72d5548e0d9a3aedda9cc61716503bd1a7be168992d0ee0716e",
+            "bytes": 2304
+        },
+        "performance/all_performance_metric_comparisons.csv": {
+            "sha256": "8e02a1b28380382c69e0670dbc35e769fdc412b7f9ab8447165786377ab702d5",
+            "bytes": 3994
+        },
+        "performance/baseline/evidently_metric_verification.csv": {
+            "sha256": "9604fb79bf88c0ee92028be41ebda8a2a0469bb53e9f20cd8898fd83fbe0bee8",
+            "bytes": 745
+        },
+        "performance/baseline/performance_alerts.csv": {
+            "sha256": "22a3cf6ccbd0b706ed945df9c4375d7c0d776cda98b74e82c64157ae3f55a84d",
+            "bytes": 427
+        },
+        "performance/baseline/performance_metrics.csv": {
+            "sha256": "8486809fccc43c3572b3665917fedb66681926f77f61de886ed6347563ee4d88",
+            "bytes": 567
+        },
+        "performance/baseline/performance_report.html": {
+            "sha256": "b7dfa8e604f5fbf54d85d0fd9a276b6998cfcc71b30b63dcb4279d9afcef7966",
+            "bytes": 3817058
+        },
+        "performance/baseline/performance_report.json": {
+            "sha256": "703383ac179692775b54fd2b1c76f33010794f29fe48ffdd9725e69ac5835d0c",
+            "bytes": 3640
+        },
+        "performance/baseline/performance_summary.json": {
+            "sha256": "f07d9fc0511d77ae128902c7e8fad8d331dce3b38a1182488eaaf7cdd4d8eb1d",
+            "bytes": 6340
+        },
+        "performance/fiber_optic/evidently_metric_verification.csv": {
+            "sha256": "faf54c9e2f7678f2d0a6f988f72bfe53e02067bc445513c8954b272bd871ef21",
+            "bytes": 704
+        },
+        "performance/fiber_optic/performance_alerts.csv": {
+            "sha256": "f8d25fc05d1ddecb9f1eff3b4f3d077335f01c7fac861f4a00587d87c50a18b2",
+            "bytes": 498
+        },
+        "performance/fiber_optic/performance_metrics.csv": {
+            "sha256": "727d5f9a2d75dda7967f1b3fe72958cfc4c19cca54fca075da38c35e828ab616",
+            "bytes": 720
+        },
+        "performance/fiber_optic/performance_report.html": {
+            "sha256": "421459a37a0a6d1b0dd1635f7d6e0fb094f6ae300aa96a215e0c6e938d854098",
+            "bytes": 3791180
+        },
+        "performance/fiber_optic/performance_report.json": {
+            "sha256": "ad059231440cb5a7d3bd135acd1df3aaf20abbeaeb523b3237bb35ffb27c2c4c",
+            "bytes": 3628
+        },
+        "performance/fiber_optic/performance_summary.json": {
+            "sha256": "35834e3109331fcdada776d33adebb8660ff55488359cd87ea63e9709063f56f",
+            "bytes": 6518
+        },
+        "performance/high_monthly_charges/evidently_metric_verification.csv": {
+            "sha256": "185b77d68a16f9115f9efa762f2d2fe7f5d9ec35d4e74453d68010c2864531ce",
+            "bytes": 720
+        },
+        "performance/high_monthly_charges/performance_alerts.csv": {
+            "sha256": "f5fc0de224b3be02688de7d8df75b8240f0517d3dd534d5acfe7cb8b5708ed11",
+            "bytes": 496
+        },
+        "performance/high_monthly_charges/performance_metrics.csv": {
+            "sha256": "83a842f5ee4f80f9b067bb14bed439cfcb49cdee2105be32f0507e09d9d777f6",
+            "bytes": 733
+        },
+        "performance/high_monthly_charges/performance_report.html": {
+            "sha256": "0b8c19f67944827f9863028bf6460fbe1b7ac3455864a06cf0cc0902d2f2f8fa",
+            "bytes": 3788023
+        },
+        "performance/high_monthly_charges/performance_report.json": {
+            "sha256": "9ea9f042f6a99768cbc42ad8bbc87c8fca7e9f9823a6af149cb79f4be6e36405",
+            "bytes": 3635
+        },
+        "performance/high_monthly_charges/performance_summary.json": {
+            "sha256": "39ffca1da7240136bccd8810487c1feefb97543781a1ffa6e12ace4d76573c27",
+            "bytes": 6565
+        },
+        "performance/month_to_month/evidently_metric_verification.csv": {
+            "sha256": "ac5945cab74284610407d3e6d73858a60a45e899e4cfae0d0e491dff63b5326b",
+            "bytes": 728
+        },
+        "performance/month_to_month/performance_alerts.csv": {
+            "sha256": "f171003a27290c482d397429d87a151ede44ec73f61e87d0448813af90446ff0",
+            "bytes": 500
+        },
+        "performance/month_to_month/performance_metrics.csv": {
+            "sha256": "2422b3ab7384cce1444a00a0820fdebf6c98109f2493d925a2565a855ffcf9ee",
+            "bytes": 716
+        },
+        "performance/month_to_month/performance_report.html": {
+            "sha256": "8456aaa5070be77c062f7ee6a5a54fa22bf2cac5bdf776586cc5cbce7af97633",
+            "bytes": 3799943
+        },
+        "performance/month_to_month/performance_report.json": {
+            "sha256": "1d6cdf17e6c0eb599b4132d5fec503eb15a9fe32e87252ce881f9e87b87461db",
+            "bytes": 3641
+        },
+        "performance/month_to_month/performance_summary.json": {
+            "sha256": "8b8ff4e8fed19c06ec0b58c30d34188e77d8ffd778bfbafc72d9915c361e531a",
+            "bytes": 6553
+        },
+        "performance/performance_monitoring_summary.json": {
+            "sha256": "0c7e3651835c757289e58f6383e6638b87fe1a5ebceeb3cab75cc65890746b3b",
+            "bytes": 40558
+        },
+        "performance/performance_scenario_comparison.csv": {
+            "sha256": "7e7d5508ca1c9ed99d83946f680454ab94fe3ac42372e381a67649d0fae94ca1",
+            "bytes": 1476
+        },
+        "performance/short_tenure/evidently_metric_verification.csv": {
+            "sha256": "7ad5ffba2611621a5d3a0446cc6452422752a3afbf92121bfa2e53336918f624",
+            "bytes": 664
+        },
+        "performance/short_tenure/performance_alerts.csv": {
+            "sha256": "e0d2a738905f4201bba04ff8d017df3c3f9218b257069171479d308391df218f",
+            "bytes": 502
+        },
+        "performance/short_tenure/performance_metrics.csv": {
+            "sha256": "637dae0c591c8a4efe29fb6809b5ccb0c6dd0dad0b1d4077b819854abb09f277",
+            "bytes": 721
+        },
+        "performance/short_tenure/performance_report.html": {
+            "sha256": "9a56846ef8f15dd4e77a7d2e4b857aa10428c752162f7f79e949978fa39ced01",
+            "bytes": 3780278
+        },
+        "performance/short_tenure/performance_report.json": {
+            "sha256": "e6f5e82ea06cd64ad9df6da435b0bc43f83822e107875a686fbdcc569d72ea8b",
+            "bytes": 3593
+        },
+        "performance/short_tenure/performance_summary.json": {
+            "sha256": "0ea0c0db6e7915dae85dbd2b10c58f01ac0a048e8dfc37b368b5e43d0f673821",
+            "bytes": 6525
+        },
+        "summary/monitoring_alerts.csv": {
+            "sha256": "44dc2a854c49eb832485f92c1404919c96618e34ee037345346d444728054b91",
+            "bytes": 13077
+        },
+        "summary/monitoring_alerts.json": {
+            "sha256": "17116b0bfc3283d5bc8268ac430917328ead97e1768137ff5290a6e9b4d1051c",
+            "bytes": 40055
+        },
+        "summary/monitoring_health_summary.json": {
+            "sha256": "5e91d1c253287f7fcc69a2430efb006e22ef7fc27c5040dbfd0f961079cbe595",
+            "bytes": 4516
+        },
+        "summary/scenario_health_summary.csv": {
+            "sha256": "1e83df7ea0b2314509defd35aad3970dc67c8d0a843366b6710e2b53ce6d4638",
+            "bytes": 677
+        }
+    }
+}

@@ -1,0 +1,6 @@
+scenario,current_rows,data_quality_status,feature_drift_status,prediction_drift_status,target_drift_status,model_performance_status,overall_status,assessment_complete,total_assessments,pass_count,warning_count,critical_count,unavailable_count,action_required
+baseline,1409,PASS,PASS,PASS,PASS,PASS,PASS,True,11,11,0,0,0,False
+short_tenure,419,PASS,CRITICAL,CRITICAL,WARNING,CRITICAL,CRITICAL,True,11,6,1,4,0,True
+month_to_month,776,PASS,WARNING,CRITICAL,WARNING,CRITICAL,CRITICAL,True,11,6,2,3,0,True
+fiber_optic,640,PASS,CRITICAL,CRITICAL,WARNING,WARNING,CRITICAL,True,11,6,3,2,0,True
+high_monthly_charges,570,PASS,CRITICAL,CRITICAL,PASS,WARNING,CRITICAL,True,11,8,1,2,0,True

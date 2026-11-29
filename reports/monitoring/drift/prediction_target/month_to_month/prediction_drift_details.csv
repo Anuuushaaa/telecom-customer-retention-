@@ -1,0 +1,5 @@
+distribution,distribution_type,statistical_method,drift_score,drift_threshold,drift_detected,status
+raw_churn_probability,prediction,wasserstein,0.709474088411256,0.1,True,DRIFTED
+churn_probability,prediction,wasserstein,0.6421455399566643,0.1,True,DRIFTED
+prediction,prediction,jensenshannon,0.13165762067856937,0.1,True,DRIFTED
+Churn,target,jensenshannon,0.1138387071101943,0.1,True,DRIFTED

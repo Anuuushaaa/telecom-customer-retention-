@@ -1,0 +1,5 @@
+metric,baseline_value,current_value,direction,degradation,warning_threshold,critical_threshold,status
+roc_auc,0.8397065281975769,0.8397065281975769,higher_is_better,0.0,0.03,0.05,PASS
+recall,0.5267379679144385,0.5267379679144385,higher_is_better,0.0,0.05,0.1,PASS
+f1,0.5845697329376854,0.5845697329376854,higher_is_better,0.0,0.05,0.1,PASS
+brier_score,0.13715621273017947,0.13715621273017947,lower_is_better,0.0,0.02,0.05,PASS

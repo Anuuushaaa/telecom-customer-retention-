@@ -1,0 +1,2 @@
+reports/monitoring/** -text
+reports/monitoring/**/*.html -whitespace

@@ -62,3 +62,14 @@ mlflow.db-shm
 # Docker deployment storage
 docker_storage/
 .docker_storage_staging/
+
+# Monitoring publication scratch directories
+reports/.monitoring.lock/
+reports/.monitoring.stage-*/
+reports/.monitoring.backup-*/
+
+# Temporary source exports
+dashboard_source.txt
+docker_monitoring_source.txt
+monitoring_source.txt
+monitoring_source.zip
