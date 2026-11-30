@@ -3,3 +3,6 @@ reports/monitoring/**/*.html -whitespace
 reports/shap/** -text
 reports/shap/*.csv whitespace=cr-at-eol
 reports/shap/*.json whitespace=cr-at-eol
+
+# Exclude generated reports from GitHub language statistics
+reports/** linguist-generated=true
