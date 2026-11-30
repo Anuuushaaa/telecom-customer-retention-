@@ -1,361 +1,328 @@
-# Telecom Customer Retention Intelligence
+# Telecom Customer Retention
 
-## Overview
-A machine learning system that predicts telecom customer churn, explains *why*
-each customer is likely to churn using SHAP, and recommends retention actions.
-Built as an end-to-end, production-style Data Science portfolio project.
+**An end-to-end churn prediction, retention decision-support and MLOps platform.**
 
-## Key Findings
+[![Continuous Integration](https://github.com/Anuuushaaa/telecom-customer-retention-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Anuuushaaa/telecom-customer-retention-/actions/workflows/ci.yml)
+[![Continuous Delivery](https://github.com/Anuuushaaa/telecom-customer-retention-/actions/workflows/cd.yml/badge.svg?branch=main)](https://github.com/Anuuushaaa/telecom-customer-retention-/actions/workflows/cd.yml)
 
-- **Top churn drivers** (via statistical testing and SHAP): `Contract` type,
-  `tenure` (and engineered `tenure_bucket`), and `InternetService` type are
-  the dominant, consistently-validated churn signals — confirmed via
-  Mann-Whitney U / chi-square tests (Phase 5) and SHAP (Phase 9), not just
-  visual impression.
-- **Threshold matters more than model choice at the default cutoff**:
-  comparing models at the default 0.5 threshold was misleading — XGBoost's
-  apparent recall deficit mostly disappeared once thresholds were tuned to
-  match the business priority (recall).
-- **Final model**: Logistic Regression @ threshold 0.35, chosen for
-  interpretability over XGBoost's marginal edge in F1 at matched recall,
-  given this project's emphasis on explainability.
-- **Result** (after feature engineering): recall 0.9064 / precision 0.4508 /
-  F1 0.6021 / ROC-AUC 0.8427 on held-out test data — catches ~91% of actual
-  churners, at the cost of some false positives (an accepted tradeoff, since
-  a missed churner costs more than an unnecessary retention offer).
-- **Feature engineering validated**: 4 engineered features improved every
-  metric on retraining; `tenure_bucket` in particular ranked #3 in global
-  SHAP importance, confirming that tenure's relationship with churn is
-  meaningfully non-linear.
-- Full inference pipeline (`predict.py`) mirrors the training pipeline
-  exactly (same cleaning, same feature engineering, fitted-not-refit
-  scaler) to avoid training-serving skew, and is verified against a real
-  test-set customer.
+This project combines statistical inference, machine learning, calibrated churn probabilities, explainable predictions and budget-constrained retention planning. It extends model development into a containerized application with model registration, API serving, batch monitoring and automated CI/CD.
 
-## Problem Statement
-Telecom companies lose significant revenue when customers cancel their
-subscriptions (churn). Since acquiring a new customer typically costs far more
-than retaining an existing one, predicting churn *before* it happens allows
-retention teams to intervene proactively.
+## Highlights
 
-## Dataset
-IBM Telco Customer Churn dataset (7,043 customers, 21 features).
-Source: https://www.kaggle.com/datasets/blastchar/telco-customer-churn
-Churn definition: binary flag indicating whether the customer left within the
-last month.
+| Metric | Result |
+|---|---:|
+| Original customer records | 7,043 |
+| Optimized models compared | 3 |
+| Champion validation ROC-AUC | 0.8397 |
+| Champion validation Brier score | 0.1372 |
+| Paired bootstrap resamples | 2,000 |
+| Local regression tests passed | 1,730 |
+| Local live Docker integration tests passed | 15 |
+| Monitoring scenarios | 5 |
+| Monitoring report artifacts | 87 + execution manifest |
+| Containerized services | 4 |
 
-**Note on limitations:** the dataset's churn label reflects account status,
-not the underlying *reason* for churn (e.g., competitor porting, price
-dissatisfaction). This is a known constraint of billing-system-derived churn
-labels.
+## Architecture
 
-## Project Structure
-telecom-customer-retention/
-├── data/raw            # original dataset (not committed to git)
-├── data/processed      # cleaned + feature-engineered data (not committed)
-├── models/              # trained model artifacts (not committed)
-├── reports/             # statistical test results, EDA + SHAP figures
-├── src/                 # reusable pipeline code
-│   ├── data_loader.py       # raw data loading + profiling
-│   ├── cleaning.py           # TotalCharges fix, categorical collapsing
-│   ├── eda.py                 # exploratory visualizations
-│   ├── statistical_analysis.py # Mann-Whitney U + chi-square tests
-│   ├── feature_engineering.py  # 4 engineered features
-│   ├── preprocessing.py        # encoding, scaling, train/test split
-│   ├── train.py                 # model training
-│   ├── threshold_tuning.py      # precision/recall threshold sweep
-│   ├── explain.py                # SHAP global + per-customer explanations
-│   └── config.py                  # production model + threshold config
-├── tests/                # unit tests
-├── app.py                 # Streamlit app
-├── predict.py              # inference pipeline
-└── requirements.txt
-## Setup
-```powershell
-python -m venv venv
-venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+```mermaid
+flowchart TD
+    A[Original IBM Telco dataset] --> B[Schema validation and cleaning]
+    B --> C[Stratified train / validation / test split]
+    C --> D[Feature engineering and train-only preprocessing]
+    D --> E[Logistic Regression / XGBoost / TensorFlow ANN]
+    E --> F[Optuna cross-validation]
+    F --> G[Bootstrap evaluation and OOF calibration]
+    G --> H[Threshold and business cost analysis]
+    H --> I[MLflow model registry]
+    I --> J[FastAPI champion serving]
+    J --> K[Streamlit decision-support dashboard]
+    J --> L[TreeSHAP explanations]
+    J --> M[Evidently batch monitoring]
+    M --> N[Integrity-checked reports and alerts]
+    N --> K
 ```
 
-## Getting Started (Full Pipeline)
+## Dataset and methodology
 
-Model artifacts (`models/*.pkl`) are not committed to this repo (standard
-practice for binary files) and must be generated locally:
+Source: [IBM Telco Customer Churn on Kaggle](https://www.kaggle.com/datasets/blastchar/telco-customer-churn). The project uses the original 7,043-record dataset, with 19 customer predictors, a customer identifier and a binary churn target. The raw CSV is not committed to Git.
 
-```powershell
-# 1. Set up environment (see Setup above)
-# 2. Download the dataset and place it at data/raw/telco_churn.csv
-#    Source: https://www.kaggle.com/datasets/blastchar/telco-customer-churn
+| Partition | Records | Purpose |
+|---|---:|---|
+| Training | 4,225 | Model fitting, cross-validation and out-of-fold calibration |
+| Validation | 1,409 | Model comparison, threshold selection, business evaluation and monitoring |
+| Reserved test | 1,409 | Excluded from the current upgrade's model selection and monitoring |
 
-# 3. (Optional) Explore: EDA + statistical tests
-python -m src.eda
-python -m src.statistical_analysis
+The split is stratified with random seed 42. The historical project previously evaluated a test partition; therefore the reserved test data is not represented as a pristine independent holdout for the upgraded project. All headline model metrics below are validation results.
 
-# 4. Train models (generates models/*.pkl)
-python -m src.train
+### Data quality and feature engineering
 
-# 5. Tune the classification threshold
-python -m src.threshold_tuning
+- Schema, categorical domain, numeric range and customer-ID validation.
+- Explicit handling of blank `TotalCharges` for zero-tenure customers and service-category normalization.
+- Binary, ordinal and one-hot encoding; scaling fitted only on training data (within each fold for optimization).
+- Four engineered features: `num_services_subscribed`, `avg_monthly_spend`, `tenure_bucket`, `is_electronic_check`.
+- 29 transformed model features; customer IDs and target labels are excluded from predictors.
 
-# 6. Generate SHAP explainer (generates models/shap_explainer.pkl)
-python -m src.explain
+### Statistical analysis
 
-# 7. Run the app
-streamlit run app.py
+The exploratory and inferential analysis includes Mann–Whitney U tests, chi-square tests, Cramér's V, logistic regression odds ratios with confidence intervals, Wald tests and likelihood ratio tests. The descriptive full-dataset logistic model achieved McFadden pseudo-R² of 0.2715. Contract and payment method were significant in grouped likelihood ratio tests. These are observational associations, not causal effects or independent predictive validation.
+
+Reports: [odds ratios](reports/odds_ratios.csv) · [Wald tests](reports/wald_test_results.csv) · [likelihood ratio tests](reports/likelihood_ratio_results.csv) · [EDA figures](reports/figures/eda/).
+
+## Model development and evaluation
+
+Three classifiers were trained and optimized using Optuna with fold-local preprocessing. The study recorded 90 trials (64 completed and 26 pruned). Probability calibration compares uncalibrated, sigmoid and isotonic methods using out-of-fold training predictions; sigmoid calibration was selected for all three models.
+
+| Optimized model | Validation ROC-AUC | 95% bootstrap CI | Calibrated Brier score |
+|---|---:|---:|---:|
+| Logistic Regression | 0.8388 | 0.8166–0.8603 | 0.137163 |
+| XGBoost | 0.8397 | 0.8175–0.8611 | 0.137156 |
+| TensorFlow ANN | 0.8351 | 0.8128–0.8567 | 0.138801 |
+
+Paired stratified bootstrap comparisons did not establish a conclusive ROC-AUC advantage for any model. The intervals quantify validation sampling uncertainty conditional on the fitted models, not the uncertainty of the entire training and selection procedure.
+
+![Optimized model comparison](reports/optimization/baseline_vs_optimized.png)
+
+![Calibration reliability diagrams](reports/calibration/reliability_diagrams.png)
+
+### Champion selection
+
+The MLflow champion is **XGBoost, version 2**, with sigmoid calibration and a default classification threshold of 0.50. Logistic Regression (version 1) is the challenger; the TensorFlow ANN is registered as version 3. Promotion prioritizes simulated budget-constrained expected net benefit, with ROC-AUC and Brier score as tie-breakers.
+
+| Champion validation metric at threshold 0.50 | Value |
+|---|---:|
+| Accuracy | 0.8013 |
+| Average precision | 0.6448 |
+| Precision | 0.6567 |
+| Recall | 0.5267 |
+| F1 | 0.5846 |
+| Specificity | 0.9005 |
+
+Threshold analysis also supports maximum F1, maximum F2, Youden's J and recall-oriented operating points. The API and dashboard allow threshold overrides without retraining.
+
+## Business decision support
+
+The retention simulator compares threshold-based, profitable-customer and budget-constrained targeting. Expected net benefit per customer is calculated as:
+
+```
+retained_value = monthly_charges × retention_months × contribution_margin
+expected_net_benefit = churn_probability × retention_success_rate × retained_value
+                       − contact_cost − incentive_cost
 ```
 
-Optional: run the test suite to verify everything works correctly:
-```powershell
-pytest -v
-```
+The baseline scenario assumes a $5 contact cost, $20 incentive, 30% retention success, 12 months of retained value, 40% contribution margin and a $10,000 campaign budget.
 
-## Data Dictionary
+| Model | Expected net benefit under budget |
+|---|---:|
+| Logistic Regression | $18,636.68 |
+| XGBoost | $18,750.65 |
+| TensorFlow ANN | $17,766.76 |
 
-| Column | Type | Description |
-|---|---|---|
-| customerID | object | Unique customer identifier (not used as a model feature) |
-| gender | object | Male / Female |
-| SeniorCitizen | int64 | 1 if senior citizen, else 0 |
-| Partner | object | Whether the customer has a partner (Yes/No) |
-| Dependents | object | Whether the customer has dependents (Yes/No) |
-| tenure | int64 | Number of months the customer has stayed with the company |
-| PhoneService | object | Whether the customer has phone service |
-| MultipleLines | object | Whether the customer has multiple lines |
-| InternetService | object | DSL / Fiber optic / No |
-| OnlineSecurity | object | Whether the customer has online security add-on |
-| OnlineBackup | object | Whether the customer has online backup add-on |
-| DeviceProtection | object | Whether the customer has device protection add-on |
-| TechSupport | object | Whether the customer has tech support add-on |
-| StreamingTV | object | Whether the customer has streaming TV |
-| StreamingMovies | object | Whether the customer has streaming movies |
-| Contract | object | Month-to-month / One year / Two year |
-| PaperlessBilling | object | Whether billing is paperless |
-| PaymentMethod | object | Electronic check / Mailed check / Bank transfer / Credit card |
-| MonthlyCharges | float64 | Current monthly charge amount |
-| TotalCharges | object* | Cumulative amount charged to date (*stored as text due to blank strings for 11 zero-tenure customers — fixed in cleaning) |
-| Churn | object | Target variable: Yes/No, whether the customer left in the last month |
+Under these assumptions, the XGBoost strategy targets 400 customers, with simulated net ROI of approximately 187.5%. Its advantage over Logistic Regression is small ($113.97 using rounded totals). One-way, two-way and named-scenario sensitivity analyses explore how targeting decisions change under different assumptions.
 
-## Data Quality Findings
+**These are hypothetical expected values, not realized revenue, measured treatment effects or guaranteed returns.**
 
-- **Shape**: 7,043 rows × 21 columns, 0 duplicate rows.
-- **TotalCharges** is misread as text due to 11 rows containing a blank
-  string instead of a number. All 11 correspond to `tenure == 0` customers
-  (no completed billing cycle yet) — filled with `0`, not treated as
-  conventional missing data.
-- **Class imbalance**: target variable is 73.46% No / 26.54% Yes — drives
-  metric choice (recall-weighted evaluation over raw accuracy).
-- **customerID** is a unique identifier, excluded from model features but
-  retained for the Streamlit app's per-customer lookup.
-
-## Data Cleaning
-
-Cleaning logic lives in `src/cleaning.py` as a single reusable function,
-`clean_data(df)`, used identically in training and inference (avoids
-training-serving skew).
-
-**Steps applied:**
-- `TotalCharges`: converted from text to numeric, 11 zero-tenure blanks
-  filled with `0`.
-- **Categorical collapsing**: `"No internet service"` / `"No phone service"`
-  collapsed into `"No"` — perfectly redundant with `InternetService`/
-  `PhoneService`, so keeping them separate only added multicollinearity
-  and diluted SHAP attribution, with zero informational gain.
-- `customerID` retained through cleaning (for lookup), excluded from the
-  feature matrix later, at preprocessing time.
-
-Unit tests in `tests/test_cleaning.py`.
-
-## Exploratory Data Analysis
-
-Visualizations in `src/eda.py`, saved to `reports/figures/eda/`: target
-distribution, numeric distributions, numeric-vs-Churn boxplots,
-categorical-vs-Churn countplots, and a correlation heatmap.
-
-**Key finding:** `tenure` and `TotalCharges` are strongly correlated
-(r = 0.826) — expected, since cumulative billing grows with tenure. This
-redundancy later explained a contradictory SHAP attribution (see
-Explainability) and directly motivated the `avg_monthly_spend` and
-`tenure_bucket` engineered features.
-
-## Statistical Analysis
-
-Numeric features tested with the **Mann-Whitney U test** (chosen over a
-Student's t-test since `tenure` is visibly non-normal/bimodal — applied
-uniformly across all three numeric columns for consistency). Categorical
-features tested with a **chi-square test of independence**, reported
-alongside **Cramér's V** effect size, since p-values alone can be
-statistically significant but practically negligible at this sample size
-(n=7,043).
-
-**Numeric features (Mann-Whitney U) — all significant, p < 0.001:**
-
-| Feature | Median (Churned) | Median (Stayed) | p-value |
-|---|---|---|---|
-| tenure | 10.0 months | 38.0 months | 2.4e-208 |
-| MonthlyCharges | $79.65 | $64.43 | 3.3e-54 |
-| TotalCharges | $703.55 | $1,679.52 | 5.7e-83 |
-
-**Categorical features (Chi-square + Cramér's V), ranked by effect size:**
-
-| Effect size | Features |
-|---|---|
-| Strong (V > 0.3) | Contract (0.410), InternetService (0.322), PaymentMethod (0.303) |
-| Moderate (V 0.15–0.19) | PaperlessBilling, OnlineSecurity, TechSupport, Dependents, SeniorCitizen, Partner |
-| Weak (V < 0.1) | OnlineBackup, DeviceProtection, StreamingTV, StreamingMovies, MultipleLines |
-| Not significant | PhoneService (p=0.34), **gender (p=0.49)** |
-
-**Key finding:** gender shows no statistically significant relationship
-with churn — an explicitly tested result, not an assumption.
-
-Full results in `reports/mann_whitney_results.csv` and
-`reports/chi_square_results.csv`.
-
-## Feature Engineering
-
-Four new features created in `src/feature_engineering.py`, each justified
-by EDA/statistical findings above:
-
-- **`num_services_subscribed`** — count of the 6 service add-ons
-  subscribed. Tests whether bundling (a switching-cost proxy) matters more
-  in aggregate than any single service does individually.
-- **`avg_monthly_spend`** = `TotalCharges / tenure` — an attempt to
-  recast cumulative spend as a rate, independent of tenure, to address the
-  tenure/TotalCharges collinearity found in EDA.
-- **`tenure_bucket`** (New/Short/Medium/Long, ordinal) — captures tenure's
-  non-linear relationship with churn risk, which a single linear
-  coefficient can't represent.
-- **`is_electronic_check`** — isolates the strongest `PaymentMethod`
-  category as its own flag.
-
-**Validated impact:** retraining with these features improved Logistic
-Regression across every metric (accuracy 0.7388→0.7473, precision
-0.5052→0.5156, recall 0.7861→0.7968, F1 0.6151→0.6261, ROC-AUC
-0.8419→0.8427), and similarly improved XGBoost.
-
-**Honest limitations (documented, not corrected):**
-- `avg_monthly_spend` ranked low in SHAP importance (0.030) and did not
-  resolve the tenure/TotalCharges multicollinearity it targeted, since it
-  was added alongside `TotalCharges` rather than replacing it.
-- `is_electronic_check` and the existing one-hot `PaymentMethod_Electronic
-  check` carry identical SHAP values (confirmed duplicate signal). Left
-  in place — causes no correctness issue, only minor dilution of feature
-  importance ranking.
-
-## Preprocessing
-
-`src/preprocessing.py`, split into `split_data()` and
-`fit_transform_features()` — kept separate so the scaler is fit on the
-training set only, never on test data (prevents leakage).
-
-- **Train/test split**: 80/20, stratified on `Churn` (26.54% churn rate
-  preserved in both sets).
-- **`Contract`**: ordinal-encoded (natural order exists).
-- **`gender`, `InternetService`, `PaymentMethod`**: one-hot encoded (no
-  inherent order).
-- **Binary Yes/No columns**: mapped directly to 1/0.
-- **Numeric columns**: scaled with `StandardScaler`, fit on training data
-  only.
-- **`customerID`**: excluded from the feature matrix, returned separately
-  for the Streamlit app's lookup.
-
-Unit tests in `tests/test_preprocessing.py`.
-
-## Model Training & Evaluation
-
-Two models trained on identical preprocessed data (`src/train.py`), both
-using loss-reweighting (`class_weight='balanced'` for Logistic Regression,
-`scale_pos_weight` for XGBoost) to handle the 73/26 class imbalance — no
-synthetic oversampling.
-
-**Why accuracy alone isn't the metric:** a model predicting "No Churn" for
-every customer would score ~73% accuracy while catching zero churners.
-Recall on the churn class is prioritized, since the cost of missing a
-churner exceeds the cost of an unnecessary retention offer (false
-positive).
-
-**Results after feature engineering, default threshold (0.5):**
-
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
-|---|---|---|---|---|---|
-| Logistic Regression | 0.7473 | 0.5156 | 0.7968 | 0.6261 | 0.8427 |
-| XGBoost | 0.7630 | 0.5444 | 0.6551 | 0.5947 | 0.8247 |
-
-**Threshold tuning** (`src/threshold_tuning.py`): 0.5 is an arbitrary
-cutoff, not derived from this problem's priorities. Both models were swept
-across thresholds 0.20–0.50. At matched recall, XGBoost's F1 was
-competitive with or better than Logistic Regression's — the "XGBoost is
-worse" reading at the default threshold was an artifact of an unexamined
-cutoff, not a real performance gap.
-
-**Final choice: Logistic Regression @ threshold 0.35** (recall 0.9064,
-precision 0.4508, F1 0.6021), locked in `src/config.py`. Chosen over
-XGBoost despite XGBoost's marginally better F1 at matched recall, because
-this project's core value proposition is explainability — Logistic
-Regression's coefficients are directly interpretable, pairing better with
-SHAP than a boosted tree ensemble.
+![Budget-constrained comparison](reports/business/budget_constrained_model_comparison.png)
 
 ## Explainability
 
-SHAP (`shap.LinearExplainer`, the correct explainer for a linear model)
-explains both global feature importance and individual predictions.
+The API provides individual and global TreeSHAP explanations for the XGBoost champion. Contributions are expressed in raw model log-odds, not calibrated probability changes. Additivity is checked against the model's raw output. The global report aggregates 1,409 validation customers; contract, tenure and fiber-optic internet service have the largest mean absolute contributions.
 
-**Global feature importance** matches domain intuition: `Contract`,
-`InternetService_Fiber optic`, `tenure_bucket`, and `tenure` are the
-strongest churn drivers. `tenure_bucket` ranking #3 validates the
-feature-engineering hypothesis that tenure's relationship with churn is
-non-linear.
+![Global SHAP feature importance](reports/shap/global_shap_importance.png)
 
-**Per-customer explanations** attribute each individual prediction to
-specific feature contributions — e.g. "this customer is flagged because of
-X and Y, despite Z" — the actionable output for a retention team.
+## Application and API
 
-**Known limitations (documented, not corrected):**
-- `tenure` and `TotalCharges` occasionally receive opposing SHAP signs for
-  the same customer, despite being positively correlated — a known
-  consequence of multicollinearity in linear models. The `avg_monthly_spend`
-  feature, engineered to address this, did not resolve it (see Feature
-  Engineering).
-- `is_electronic_check` duplicates `PaymentMethod_Electronic check`.
+The Streamlit application includes five tabs:
 
-Global summary and per-customer waterfall plots saved to
-`reports/figures/`. Explainer saved to `models/shap_explainer.pkl` for
-reuse in `predict.py` and the Streamlit app.
+- **Single Customer:** manual entry or dataset lookup, calibrated churn risk and individual SHAP explanations.
+- **Batch Prediction:** validated CSV uploads, chunked inference, risk bands and downloadable predictions.
+- **Risk Analytics:** portfolio summaries, segment analysis, expected monthly revenue exposure and global SHAP.
+- **Retention Simulator:** campaign economics, budget allocation and sensitivity analysis.
+- **Model Monitoring:** historical data quality, drift, performance, alerts and report downloads.
 
-## Inference Pipeline
+FastAPI serves the active MLflow model, resolves the champion alias, validates request schemas and exposes readiness and model provenance. Batch prediction supports up to 1,000 customers per request by default.
 
-`predict.py` takes a single raw customer record and returns a churn
-prediction, probability, and SHAP explanation.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | API health |
+| GET | `/ready` | Model readiness |
+| GET | `/model/info` | Active model metadata |
+| POST | `/predict` | Single prediction |
+| POST | `/predict/batch` | Batch predictions |
+| POST | `/explain` | Individual TreeSHAP explanation |
+| POST | `/explain/global` | Global TreeSHAP aggregation |
 
-**Guarding against training-serving skew:** `predict.py` reuses
-`clean_data()` and `engineer_features()` unchanged from training, then
-applies the already-fitted scaler (`scaler.transform()`, never `.fit()`)
-and reindexes against the exact saved `feature_columns` list, filling any
-missing dummy columns with 0.
+Interactive API documentation is available at `http://127.0.0.1:8000/docs` when the service is running.
 
-Verified end-to-end with a deliberately high-risk test profile
-(month-to-month, tenure=2, fiber optic, electronic check) — correctly
-predicted "Churn" at 91.4% probability, with `tenure_bucket`, `tenure`,
-`InternetService_Fiber optic`, and `Contract` as the top contributing
-factors, consistent with known churn drivers.
+## Model monitoring
 
-## Streamlit App
+Evidently monitors 23 raw-origin and engineered features, prediction drift, target drift, data quality and labeled model performance. The reference population is the training partition; the baseline current population is the validation partition. Four additional scenarios select subsets of validation customers to simulate distribution shifts.
 
-`app.py` is a thin UI wrapper around `predict.py` — no new modeling or
-encoding logic, so the training-serving skew guarantees above still hold
-for predictions made through the app.
+| Scenario | Customers | Feature drift | Overall status |
+|---|---:|---:|---|
+| Baseline | 1,409 | 0 / 23 | PASS |
+| Short tenure | 419 | 16 / 23 | CRITICAL |
+| Month-to-month | 776 | 10 / 23 | CRITICAL |
+| Fiber optic | 640 | 13 / 23 | CRITICAL |
+| High monthly charges | 570 | 15 / 23 | CRITICAL |
 
-**Two input modes:**
-- **Lookup existing customer**: select any `customerID` via dropdown, view
-  their raw data, get a live prediction.
-- **Manual entry**: enter a hypothetical customer profile for "what if"
-  scenario testing.
+The pipeline generates 55 alert assessments and 87 report artifacts, plus a SHA256 execution manifest. Reports are staged, verified and published as a generation. The dashboard checks report integrity and model provenance before displaying them. Critical alerts in simulated scenarios are expected and do not indicate that pipeline execution failed.
 
-**Output:** churn prediction, probability, the decision threshold in use
-(0.35), and a SHAP bar chart of the top 5 features driving that specific
-prediction — red bars push toward churn, green bars push away from it.
+Monitoring is simulated batch analysis, not live temporal production monitoring. Subsets overlap the baseline, so performance changes are descriptive rather than independent statistical comparisons. No automatic retraining or promotion is triggered.
 
-Run locally with:
-```powershell
-streamlit run app.py
+[Monitoring health summary](reports/monitoring/summary/monitoring_health_summary.json) · [Execution manifest](reports/monitoring/execution_manifest.json) · [Performance comparisons](reports/monitoring/performance/performance_scenario_comparison.csv).
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Data and statistics | Python 3.13.12, pandas, NumPy, SciPy, Statsmodels |
+| Machine learning | scikit-learn, XGBoost, TensorFlow, Keras, Optuna |
+| Explainability and visualization | SHAP, Matplotlib, Plotly |
+| Model lifecycle | MLflow, SQLite |
+| Serving and interface | FastAPI, Pydantic, Uvicorn, Streamlit, HTTPX |
+| Monitoring | Evidently |
+| Testing | pytest, pytest-cov, Coverage.py |
+| Infrastructure | Docker, Docker Compose, GitHub Actions, GHCR |
+
+## Repository structure
+
+```text
+.github/workflows/       CI and container delivery workflows
+api/                     FastAPI, schemas, model serving, explanations
+frontend/                API client, dashboards and decision-support logic
+src/                     Training, statistics, evaluation, MLflow, monitoring
+scripts/                 Dataset and portable registry preparation/restoration
+tests/                   Regression and live integration tests
+reports/                 Statistical, model, business, SHAP and monitoring outputs
+models/                  Legacy baseline model artifacts
+data/raw/                Original CSV (ignored by Git)
+app.py                   Streamlit entry point
+predict.py               Legacy baseline inference utility
+Dockerfile.*             Four service-specific Dockerfiles
+docker-compose.yaml      Local multi-service orchestration
+requirements*.txt        Pinned dependency sets
 ```
 
+## Getting started
+
+### 1. Clone and prepare the environment
+
+Requirements: Python 3.13.12, Git, and Docker with Compose for the full application. The following setup commands use Windows PowerShell; on Linux/macOS use `source .venv/bin/activate` instead.
+
+```powershell
+git clone https://github.com/Anuuushaaa/telecom-customer-retention-.git
+cd telecom-customer-retention-
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-ci.txt
+python -m pip check
+python scripts/prepare_ci_data.py
+```
+
+The data preparation script retrieves the pinned original Kaggle dataset version, verifies its SHA256, size, schema and record count, and preserves an existing valid CSV. Expected destination: `data/raw/telco_churn.csv`. Dataset access depends on Kaggle availability and applicable access terms.
+
+### 2. Run regression tests
+
+```powershell
+python -m pytest -q
+```
+
+For coverage and machine-readable test results:
+
+```powershell
+python -m pytest -q --cov=src --cov=api --cov=frontend --cov=app --cov=scripts --cov-config=.coveragerc --cov-report=term-missing --cov-report=xml --cov-report=html --junitxml=test-results/pytest-results.xml
+```
+
+The completed local regression suite recorded 1,730 passes and 15 expected skips for live Docker tests. Hosted CI also passed on Ubuntu 24.04. Coverage includes branch coverage; it is not a claim of complete test coverage.
+
+### 3. Prepare the model registry (required for live serving)
+
+A fresh clone is sufficient for the regression suite and report inspection, but **not for live champion inference**. The active MLflow database and optimized model packages are intentionally not committed or baked into the container images. The tracked legacy pickles are not substitutes for the registered XGBoost champion.
+
+For an existing local installation, retain the validated `docker_storage/` directory containing `mlflow.db` and `artifacts/`. The repository also contains utilities to migrate an existing MLflow store and sanitize, minimize and restore a portable registry snapshot. The verified snapshot archive (`ci_artifacts/telecom-registry-v1.zip`) is retained locally, not publicly distributed.
+
+If you already have that trusted archive, run:
+
+```powershell
+python scripts/restore_ci_registry.py
+```
+
+This verifies the pinned archive checksum and restores the registry to `ci_artifacts/registry_restored/`. To use it with the default Compose configuration, copy the restored directory to `docker_storage/` **only if that destination does not already exist**. Do not overwrite an active registry. The snapshot preserves the three model packages and aliases but is not a complete experiment-artifact backup.
+
+Without an existing registry or the trusted archive, the optimized models must be regenerated and registered using the training, optimization, calibration, packaging and promotion modules in `src/`. An independently validated fresh-clone registry regeneration recipe is not provided here. Do not load untrusted serialized model artifacts.
+
+### 4. Start the Docker application
+
+Once the original data and populated registry are available:
+
+```powershell
+docker compose up -d --build --wait --wait-timeout 300
+docker compose ps
+```
+
+| Service | Local URL |
+|---|---|
+| Streamlit | http://127.0.0.1:8501 |
+| FastAPI docs | http://127.0.0.1:8000/docs |
+| MLflow | http://127.0.0.1:5000 |
+
+The services bind published ports to localhost. The API must report readiness before inference. The registry and raw data are supplied through local mounts.
+
+### 5. Run live integration tests and monitoring
+
+With the three long-running services healthy:
+
+```powershell
+$env:RUN_DOCKER_INTEGRATION = "1"
+python -m pytest tests/test_docker_integration.py -q
+Remove-Item Env:RUN_DOCKER_INTEGRATION
+
+docker compose --profile monitoring run --rm --build monitoring
+```
+
+The monitoring container runs on demand, writes reports to the mounted `reports/` directory and exits. It does not change model aliases or retrain models.
+
+Stop the stack when finished:
+
+```powershell
+docker compose down
+```
+
+## CI/CD
+
+```mermaid
+flowchart LR
+    A[Push or pull request] --> B[Regression tests and coverage]
+    A --> C[Four Docker image builds]
+    B --> D{Successful main push CI?}
+    C --> D
+    D -->|Yes| E[Publish four GHCR images]
+    D -->|No| F[No delivery]
+```
+
+Continuous Integration uses Ubuntu 24.04 and pinned Python, prepares the original dataset, checks report integrity, runs regression tests with coverage, and builds all four Docker images. Continuous Delivery runs after successful CI for a push to `main`, publishes Linux/amd64 images and verifies their digests. Images receive `latest` and `sha-<commit>` tags.
+
+Image names:
+
+- `ghcr.io/anuuushaaa/telecom-customer-retention--api`
+- `ghcr.io/anuuushaaa/telecom-customer-retention--frontend`
+- `ghcr.io/anuuushaaa/telecom-customer-retention--mlflow`
+- `ghcr.io/anuuushaaa/telecom-customer-retention--monitoring`
+
+Package access depends on GitHub package visibility and permissions. The images require external data and registry configuration for full operation. CI validates builds and regression tests; the 15 live-model integration tests were verified locally, not in hosted CI. Delivery is container publication, not cloud deployment.
+
+## Limitations and responsible use
+
+- This is a portfolio/research platform using historical observational data, not a deployed telecom production system.
+- Model comparisons and business selection use validation data; no new independent external test result is claimed.
+- Retention economics depend on hypothetical assumptions; causal uplift and actual campaign outcomes are not measured.
+- Monitoring scenarios simulate population shifts, not chronological production drift.
+- The local service configuration does not provide production authentication, authorization, rate limiting or a completed security audit.
+- Raw data and the optimized registry are excluded from Git; review applicable data and artifact redistribution rights before sharing them.
+- No automatic retraining, model promotion or cloud deployment is implemented in CI/CD.
+
+## Author
+
+Anusha Anil — B.Sc. Statistics & Computer Science
+
+[GitHub](https://github.com/Anuuushaaa) · [LinkedIn](https://www.linkedin.com/in/anusha-anil-29771b2b8/)
