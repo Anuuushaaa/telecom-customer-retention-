@@ -1,0 +1,119 @@
+name: Continuous Delivery
+
+on:
+  workflow_run:
+    workflows:
+      - Continuous Integration
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: cd-main
+  cancel-in-progress: true
+
+jobs:
+  publish-images:
+    name: Publish Docker Image - ${{ matrix.service }}
+
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event == 'push'
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 45
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        include:
+          - service: api
+            dockerfile: Dockerfile.api
+
+          - service: frontend
+            dockerfile: Dockerfile.frontend
+
+          - service: mlflow
+            dockerfile: Dockerfile.mlflow
+
+          - service: monitoring
+            dockerfile: Dockerfile.monitoring
+
+    steps:
+      - name: Checkout verified commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Prepare image name
+        id: image
+        shell: bash
+        run: |
+          REPOSITORY="${GITHUB_REPOSITORY,,}"
+          IMAGE="ghcr.io/${REPOSITORY}-${{ matrix.service }}"
+
+          echo "name=${IMAGE}" >> "$GITHUB_OUTPUT"
+          echo "Publishing ${IMAGE}"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate Docker metadata
+        id: metadata
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=raw,value=latest
+            type=raw,value=sha-${{ github.event.workflow_run.head_sha }}
+          labels: |
+            org.opencontainers.image.title=Telecom Customer Retention - ${{ matrix.service }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
+
+      - name: Build and publish Docker image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+      - name: Verify published image
+        run: |
+          docker buildx imagetools inspect \
+            "${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}"
+
+      - name: Write delivery summary
+        run: |
+          {
+            echo "## Docker Image Published"
+            echo ""
+            echo "- Service: ${{ matrix.service }}"
+            echo "- Image: ${{ steps.image.outputs.name }}"
+            echo "- Commit: ${{ github.event.workflow_run.head_sha }}"
+            echo "- Digest: ${{ steps.build.outputs.digest }}"
+            echo "- Platform: linux/amd64"
+          } >> "$GITHUB_STEP_SUMMARY"

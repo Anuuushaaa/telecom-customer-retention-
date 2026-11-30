@@ -1,0 +1,9 @@
+
+-r requirements.txt
+-r requirements-frontend.txt
+-r requirements-monitoring.txt
+
+kagglehub==1.0.3
+kagglesdk==0.1.38
+pytest-cov==6.0.0
+coverage==7.6.12

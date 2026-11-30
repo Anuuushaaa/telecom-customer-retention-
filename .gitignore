@@ -73,3 +73,11 @@ dashboard_source.txt
 docker_monitoring_source.txt
 monitoring_source.txt
 monitoring_source.zip
+# CI and test coverage artifacts
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+test-results/
+# Local CI registry snapshots
+ci_artifacts/

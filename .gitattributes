@@ -1,2 +1,5 @@
 reports/monitoring/** -text
 reports/monitoring/**/*.html -whitespace
+reports/shap/** -text
+reports/shap/*.csv whitespace=cr-at-eol
+reports/shap/*.json whitespace=cr-at-eol
