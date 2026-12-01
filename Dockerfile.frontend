@@ -30,6 +30,12 @@ COPY reports/shap/ ./reports/shap/
 
 RUN mkdir -p /app/data/raw
 
+RUN groupadd --gid 10001 telecom && \
+    useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin telecom
+
+ENV HOME=/home/telecom
+USER 10001:10001
+
 EXPOSE 8501
 
 CMD ["python", "-m", "streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]

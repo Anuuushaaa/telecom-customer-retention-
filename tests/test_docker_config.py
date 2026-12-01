@@ -350,3 +350,12 @@ def test_evidently_version_consistency():
 
     assert "evidently==0.7.23" in monitoring
     assert "evidently==0.7.23" in local
+
+
+@pytest.mark.parametrize("service", ["api", "frontend", "mlflow", "monitoring"])
+def test_non_root_runtime(service):
+    content = (ROOT / f"Dockerfile.{service}").read_text(encoding="utf-8")
+    users = re.findall(r"^USER\s+(.+)$", content, re.MULTILINE)
+    assert users == ["10001:10001"]
+    assert "ENV HOME=/home/telecom" in content
+    assert content.index("USER 10001:10001") < content.index("CMD [")
