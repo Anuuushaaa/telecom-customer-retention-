@@ -1,4 +1,3 @@
-
 """
 MLflow Model Registry integration.
 
@@ -10,6 +9,8 @@ Production aliases are not assigned in this step.
 """
 
 import json
+
+from src.registry_evaluation import calculate_registry_metrics
 
 import mlflow
 import numpy as np
@@ -486,6 +487,10 @@ def register_candidate(
         "expected_net_profit": metrics[
             "business_budget_constrained_expected_net_profit"
         ],
+        **calculate_registry_metrics(
+            expected_predictions, model_name, row["calibration_method"],
+            threshold=float(row["classification_threshold"]),
+        ),
         "registration_status": registration_status,
         **verification,
     }

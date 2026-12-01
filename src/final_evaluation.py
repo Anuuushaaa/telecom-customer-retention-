@@ -1,14 +1,18 @@
-
 """
-src/final_evaluation.py
+Historical Logistic Regression evaluation.
 
-Final held-out test evaluation.
+This script reproduces an earlier evaluation of the
+uncalibrated Logistic Regression candidate at threshold 0.50.
 
-Selected model: Logistic Regression
-Selected threshold: 0.50
+It does not evaluate the current MLflow XGBoost champion.
+The historical test partition is not a pristine independent
+holdout for the upgraded project.
 
-Model and threshold were selected using validation data.
+Do not use these results for current model selection
+or promotion.
 """
+
+import argparse
 
 import joblib
 import pandas as pd
@@ -23,7 +27,25 @@ from src.train import evaluate_model
 
 
 def main():
-    # Recreate the original deterministic data split
+
+    parser = argparse.ArgumentParser(
+        description="Historical Logistic Regression evaluation."
+    )
+
+    parser.add_argument(
+        "--allow-historical-test",
+        action="store_true",
+        help="Explicitly permit historical test evaluation.",
+    )
+
+    args = parser.parse_args()
+
+    if not args.allow_historical_test:
+        print("Historical test evaluation is disabled by default.")
+        print("Current model selection uses validation data.")
+        print("No test predictions generated.")
+        return
+
     df_raw = pd.read_csv("data/raw/telco_churn.csv")
     df_clean = clean_data(df_raw)
 
@@ -37,20 +59,23 @@ def main():
         val_df=val_df,
     )
 
-    # Load the candidate selected using validation data
     model = joblib.load(
         "models/candidates/logistic_regression.pkl"
     )
 
     threshold = 0.50
 
-    print("\nFINAL HELD-OUT TEST EVALUATION")
+    print("\nHISTORICAL LOGISTIC REGRESSION EVALUATION")
+    print("Calibration: uncalibrated")
+    print("Classification threshold: 0.50")
+    print("Not the current MLflow champion.")
+    print("Not an independent test of the upgraded platform.")
 
     evaluate_model(
         model,
         data.X_test,
         data.y_test,
-        "Logistic Regression - Final Test",
+        "Historical Logistic Regression - Test",
         threshold=threshold,
     )
 
@@ -69,7 +94,8 @@ def main():
     print(f"False Negatives: {fn}")
     print(f"True Positives:  {tp}")
 
-    print("\nFinal evaluation completed.")
+    print("\nHistorical evaluation completed.")
+    print("No registry promotion performed.")
 
 
 if __name__ == "__main__":

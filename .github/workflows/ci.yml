@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - "upgrade/**"
+      - "fix/**"
 
   pull_request:
     branches:
@@ -163,6 +164,14 @@ jobs:
             --entrypoint python \
             telecom-${{ matrix.service }}:ci \
             -m pip check
+
+      - name: Verify non-root runtime
+        run: |
+          image="telecom-${{ matrix.service }}:ci"
+          test "$(docker image inspect "$image" --format '{{.Config.User}}')" = "10001:10001"
+          test "$(docker run --rm --entrypoint id "$image" -u)" = "10001"
+          test "$(docker run --rm --entrypoint id "$image" -g)" = "10001"
+          echo "Non-root runtime: PASSED"
 
       - name: Inspect built image
         run: |

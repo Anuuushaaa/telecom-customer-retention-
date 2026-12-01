@@ -1,4 +1,3 @@
-
 """
 MLflow champion and challenger model selection.
 
@@ -14,6 +13,8 @@ Does not overwrite existing production model files.
 """
 
 import json
+
+from src.registry_evaluation import calculate_registry_metrics
 
 from datetime import datetime, timezone
 
@@ -504,6 +505,9 @@ def save_promotion_reports(
             "validation_f1",
             "brier_score",
             "expected_net_profit",
+            *[column for column in ranked.columns
+              if column.startswith(("uncalibrated_validation_",
+                                    "calibrated_validation_"))],
         ]
     ].copy()
 
@@ -604,6 +608,27 @@ def save_promotion_reports(
 # PROMOTION WORKFLOW
 # ============================================================
 
+def enrich_validation_metrics(candidates, predictions):
+    """Recompute explicit metrics from verified validation probabilities."""
+    result = candidates.copy()
+    for index, row in result.iterrows():
+        metrics = calculate_registry_metrics(
+            predictions, row["model"], row["calibration_method"],
+            threshold=float(row["classification_threshold"]),
+        )
+        for legacy, explicit in (
+            ("validation_f1", "uncalibrated_validation_f1"),
+            ("validation_roc_auc", "uncalibrated_validation_roc_auc"),
+            ("brier_score", "calibrated_validation_brier_score"),
+        ):
+            if not np.isclose(float(row[legacy]), metrics[explicit],
+                              rtol=1e-8, atol=1e-8):
+                raise ValueError(f"Validation metric mismatch: {legacy}")
+        for key, value in metrics.items():
+            result.loc[index, key] = value
+    return result
+
+
 def promote_models():
     """Execute verified model alias promotion."""
 
@@ -623,6 +648,8 @@ def promote_models():
     validation, predictions, _ = (
         load_raw_validation_data()
     )
+
+    ranked = enrich_validation_metrics(ranked, predictions)
 
     previous_aliases = capture_current_aliases(
         client
