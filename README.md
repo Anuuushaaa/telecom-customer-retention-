@@ -16,11 +16,15 @@ This project combines statistical inference, machine learning, calibrated churn 
 | Champion validation ROC-AUC | 0.8397 |
 | Champion validation Brier score | 0.1372 |
 | Paired bootstrap resamples | 2,000 |
-| Local regression tests passed | 1,737 |
-| Previously verified live Docker integration tests | 15 |
+| Local tests passed (regression + live integration) | 1,756 |
+| Regression tests | 1,741 |
+| Live Docker integration tests | 15 |
+| Registered model packages verified after restoration | 3 |
 | Monitoring scenarios | 5 |
 | Monitoring report artifacts | 87 + execution manifest |
-| Containerized services | 4 |
+| Containerized services running as non-root | 4 |
+| Monitoring reference + validation predictions | 5,634 |
+| Verified monitoring execution time (local) | 26.13 s |
 
 ## Architecture
 
@@ -107,7 +111,7 @@ The registry and promotion reports explicitly distinguish uncalibrated and calib
 
 The paired bootstrap 95% interval for Logistic Regression minus XGBoost ROC-AUC is approximately −0.00655 to 0.00469. It includes zero. Logistic Regression also has a higher calibrated F1 at the default threshold. XGBoost is retained under the existing simulated business-value policy, not because statistical superiority has been established.
 
-Reports: [registered models](reports/mlflow/registered_model_summary.csv) · [promotion summary](reports/mlflow/model_promotion_summary.csv). The historical `src/final_evaluation.py` evaluates an earlier uncalibrated Logistic Regression candidate, not the current champion; it is not part of current model selection.
+Reports: [registered models](reports/mlflow/registered_model_summary.csv) · [promotion summary](reports/mlflow/model_promotion_summary.csv). The historical `src/final_evaluation.py` evaluates an earlier uncalibrated Logistic Regression candidate, not the current champion; it is disabled by default and requires an explicit `--allow-historical-test` opt-in. It is not part of current model selection.
 
 Threshold analysis also supports maximum F1, maximum F2, Youden's J and recall-oriented operating points. The API and dashboard allow threshold overrides without retraining.
 
@@ -179,9 +183,17 @@ Evidently monitors 23 raw-origin and engineered features, prediction drift, targ
 
 The pipeline generates 55 alert assessments and 87 report artifacts, plus a SHA256 execution manifest. Reports are staged, verified and published as a generation. The dashboard checks report integrity and model provenance before displaying them. Critical alerts in simulated scenarios are expected and do not indicate that pipeline execution failed.
 
+A fresh isolated monitoring run using the non-root container completed successfully in 26.13 seconds, processing 5,634 reference and validation predictions and publishing all 87 report artifacts plus the manifest. The overall monitoring status was CRITICAL because of simulated scenario alerts; the execution status was SUCCESS. Original tracked reports were preserved.
+
 Monitoring is simulated batch analysis, not live temporal production monitoring. Subsets overlap the baseline, so performance changes are descriptive rather than independent statistical comparisons. No automatic retraining or promotion is triggered.
 
 [Monitoring health summary](reports/monitoring/summary/monitoring_health_summary.json) · [Execution manifest](reports/monitoring/execution_manifest.json) · [Performance comparisons](reports/monitoring/performance/performance_scenario_comparison.csv).
+
+## Model lifecycle and reproducibility
+
+MLflow tracks baseline and optimized runs and registers the three calibrated model packages. The champion and challenger aliases resolve to XGBoost v2 and Logistic Regression v1 respectively; the TensorFlow ANN is v3. The API serves the champion without retraining. Registry reports distinguish raw and calibrated validation metrics.
+
+A portable registry snapshot was restored with checksum, inventory, SQLite integrity and alias verification. All three restored models produced valid predictions on a ten-record smoke-test sample per model. A clean local Git clone was also prepared with the original dataset and privately supplied snapshot, and the MLflow, API and frontend containers started successfully. This verifies conditional reproducibility, not an independent public installation or a fresh model-training run. The clean-clone check preceded the non-root changes, which were subsequently tested against the local deployment.
 
 ## Technology stack
 
@@ -245,7 +257,7 @@ For coverage and machine-readable test results:
 python -m pytest -q --cov=src --cov=api --cov=frontend --cov=app --cov=scripts --cov-config=.coveragerc --cov-report=term-missing --cov-report=xml --cov-report=html --junitxml=test-results/pytest-results.xml
 ```
 
-The latest local regression run recorded 1,737 passes with live Docker integration tests excluded. The previous revision recorded 15 successful local live Docker integration tests and passed hosted CI on Ubuntu 24.04. These checks must be repeated for the updated revision. Coverage includes branch coverage; it is not a claim of complete test coverage.
+The complete local suite passed on Windows with Python 3.13.12 and Docker Desktop: **1,756 passed (1,741 regression + 15 live integration), 50 warnings, 228.96 seconds**. The warnings include dependency deprecations and statistical edge cases. By default the 15 live tests are skipped unless explicitly enabled. Coverage includes branch coverage; it is not a claim of complete test coverage. Hosted CI for the latest workflow revision is verified separately through the Actions badges.
 
 ### 3. Prepare the model registry (required for live serving)
 
@@ -256,10 +268,10 @@ For an existing local installation, retain the validated `docker_storage/` direc
 If you already have that trusted archive, run:
 
 ```powershell
-python scripts/restore_ci_registry.py
+python scripts/restore_ci_registry.py --archive ci_artifacts/telecom-registry-v1.zip --destination docker_storage
 ```
 
-This verifies the pinned archive checksum and restores the registry to `ci_artifacts/registry_restored/`. To use it with the default Compose configuration, copy the restored directory to `docker_storage/` **only if that destination does not already exist**. Do not overwrite an active registry. The snapshot preserves the three model packages and aliases but is not a complete experiment-artifact backup.
+The script verifies the pinned SHA-256 (`94187160eca3b89e0ab4cbbd45bb9260f03f9c814359235b59f0ea277c7fea9b`), safely extracts and verifies 133 files, checks SQLite integrity and registry aliases, and refuses to overwrite an existing destination. The snapshot preserves the three model packages and aliases but is not a complete experiment-artifact backup. For an existing legacy MLflow store, `src/docker_migration.py` provides a separate migration utility; do not run restoration over an existing registry.
 
 Without an existing registry or the trusted archive, the optimized models must be regenerated and registered using the training, optimization, calibration, packaging and promotion modules in `src/`. An independently validated fresh-clone registry regeneration recipe is not provided here. Do not load untrusted serialized model artifacts.
 
@@ -280,6 +292,12 @@ docker compose ps
 
 The services bind published ports to localhost. The API must report readiness before inference. The registry and raw data are supplied through local mounts.
 
+### Container security and storage permissions
+
+All four images run with UID/GID `10001:10001` rather than root. The API, frontend and MLflow services were verified healthy under this identity, and the on-demand monitoring container successfully read the dataset and generated reports. Raw data is mounted read-only; the frontend report mount is read-only, while monitoring requires write access to reports. MLflow requires writable registry storage.
+
+On Linux hosts, bind mounts retain host permissions: ensure UID/GID 10001 can read the required data and reports and write to `docker_storage/` and the monitoring output directory, using appropriate ownership or ACLs. Do not make directories world-writable. Linux host bind-mount compatibility has not been independently verified; local runtime verification used Windows Docker Desktop.
+
 ### 5. Run live integration tests and monitoring
 
 With the three long-running services healthy:
@@ -292,7 +310,12 @@ Remove-Item Env:RUN_DOCKER_INTEGRATION
 docker compose --profile monitoring run --rm --build monitoring
 ```
 
-The monitoring container runs on demand, writes reports to the mounted `reports/` directory and exits. It does not change model aliases or retrain models.
+The monitoring container runs on demand, writes reports to the mounted `reports/` directory and exits. It replaces the existing monitoring report generation on success. It does not change model aliases or retrain models. To preserve tracked reports during a verification run, use an isolated output mount:
+
+```powershell
+New-Item -ItemType Directory -Force -Path ci_artifacts/nonroot_monitoring_check
+docker compose --profile monitoring run --rm --no-deps -v "${PWD}/ci_artifacts/nonroot_monitoring_check:/app/reports" monitoring
+```
 
 Stop the stack when finished:
 
@@ -312,7 +335,7 @@ flowchart LR
     D -->|No| F[No delivery]
 ```
 
-Continuous Integration uses Ubuntu 24.04 and pinned Python, prepares the original dataset, checks report integrity, runs regression tests with coverage, and builds all four Docker images. Continuous Delivery runs after successful CI for a push to `main`, publishes Linux/amd64 images and verifies their digests. Images receive `latest` and `sha-<commit>` tags.
+Continuous Integration uses Ubuntu 24.04 and pinned Python, prepares the original dataset, checks report integrity, runs regression tests with coverage, and builds all four Docker images. Push triggers include `main`, `upgrade/**` and `fix/**`; pull requests targeting `main` are also checked. Each image is checked for dependency compatibility, configured non-root identity and actual UID/GID 10001. Continuous Delivery runs after successful CI for a push to `main`, publishes Linux/amd64 images and verifies their digests. Images receive `latest` and `sha-<commit>` tags.
 
 Image names:
 
@@ -330,7 +353,8 @@ Package access depends on GitHub package visibility and permissions. The images 
 - Retention economics depend on hypothetical assumptions; causal uplift and actual campaign outcomes are not measured.
 - Monitoring scenarios simulate population shifts, not chronological production drift.
 - The local service configuration does not provide production authentication, authorization, rate limiting or a completed security audit.
-- Raw data and the optimized registry are excluded from Git; review applicable data and artifact redistribution rights before sharing them.
+- Raw data and the optimized registry are excluded from Git; the trusted snapshot is private, and public live inference is not available from a clone alone. Review applicable data and artifact redistribution rights before sharing them.
+- Non-root execution reduces privileges but is not a complete security audit. Linux bind-mount permissions remain unverified.
 - No automatic retraining, model promotion or cloud deployment is implemented in CI/CD.
 
 ## Author
