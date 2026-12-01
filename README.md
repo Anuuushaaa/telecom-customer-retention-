@@ -16,8 +16,8 @@ This project combines statistical inference, machine learning, calibrated churn 
 | Champion validation ROC-AUC | 0.8397 |
 | Champion validation Brier score | 0.1372 |
 | Paired bootstrap resamples | 2,000 |
-| Local regression tests passed | 1,730 |
-| Local live Docker integration tests passed | 15 |
+| Local regression tests passed | 1,737 |
+| Previously verified live Docker integration tests | 15 |
 | Monitoring scenarios | 5 |
 | Monitoring report artifacts | 87 + execution manifest |
 | Containerized services | 4 |
@@ -88,7 +88,7 @@ Paired stratified bootstrap comparisons did not establish a conclusive ROC-AUC a
 
 The MLflow champion is **XGBoost, version 2**, with sigmoid calibration and a default classification threshold of 0.50. Logistic Regression (version 1) is the challenger; the TensorFlow ANN is registered as version 3. Promotion prioritizes simulated budget-constrained expected net benefit, with ROC-AUC and Brier score as tie-breakers.
 
-| Champion validation metric at threshold 0.50 | Value |
+| Calibrated champion validation metric at threshold 0.50 | Value |
 |---|---:|
 | Accuracy | 0.8013 |
 | Average precision | 0.6448 |
@@ -96,6 +96,18 @@ The MLflow champion is **XGBoost, version 2**, with sigmoid calibration and a de
 | Recall | 0.5267 |
 | F1 | 0.5846 |
 | Specificity | 0.9005 |
+
+The registry and promotion reports explicitly distinguish uncalibrated and calibrated validation metrics. Legacy columns `validation_f1` and `validation_roc_auc` refer to uncalibrated predictions; `brier_score` refers to the selected calibrated probabilities. At threshold 0.50:
+
+| Model | Uncalibrated F1 | Calibrated F1 | Uncalibrated Brier | Calibrated Brier |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 0.6234 | 0.5935 | 0.166213 | 0.137163 |
+| XGBoost | 0.6200 | 0.5846 | 0.166021 | 0.137156 |
+| TensorFlow ANN | 0.6175 | 0.5816 | 0.160697 | 0.138801 |
+
+The paired bootstrap 95% interval for Logistic Regression minus XGBoost ROC-AUC is approximately −0.00655 to 0.00469. It includes zero. Logistic Regression also has a higher calibrated F1 at the default threshold. XGBoost is retained under the existing simulated business-value policy, not because statistical superiority has been established.
+
+Reports: [registered models](reports/mlflow/registered_model_summary.csv) · [promotion summary](reports/mlflow/model_promotion_summary.csv). The historical `src/final_evaluation.py` evaluates an earlier uncalibrated Logistic Regression candidate, not the current champion; it is not part of current model selection.
 
 Threshold analysis also supports maximum F1, maximum F2, Youden's J and recall-oriented operating points. The API and dashboard allow threshold overrides without retraining.
 
@@ -233,7 +245,7 @@ For coverage and machine-readable test results:
 python -m pytest -q --cov=src --cov=api --cov=frontend --cov=app --cov=scripts --cov-config=.coveragerc --cov-report=term-missing --cov-report=xml --cov-report=html --junitxml=test-results/pytest-results.xml
 ```
 
-The completed local regression suite recorded 1,730 passes and 15 expected skips for live Docker tests. Hosted CI also passed on Ubuntu 24.04. Coverage includes branch coverage; it is not a claim of complete test coverage.
+The latest local regression run recorded 1,737 passes with live Docker integration tests excluded. The previous revision recorded 15 successful local live Docker integration tests and passed hosted CI on Ubuntu 24.04. These checks must be repeated for the updated revision. Coverage includes branch coverage; it is not a claim of complete test coverage.
 
 ### 3. Prepare the model registry (required for live serving)
 

@@ -1455,7 +1455,17 @@ def test_promotion_rolls_back_on_verification_failure(
         lambda: (None, None, None),
     )
 
+    monkeypatch.setattr(
+        mlflow_promotion,
+        "enrich_validation_metrics",
+        lambda ranked, predictions: ranked,
+    )
+
     def fail_verification(*args):
+
+        assert mlflow_promotion.capture_current_aliases(
+            registry_client
+        ) == {"champion": "2", "challenger": "1"}
 
         raise RuntimeError(
             "Simulated verification failure"
@@ -1481,3 +1491,70 @@ def test_promotion_rolls_back_on_verification_failure(
     )
 
     assert actual == previous
+
+
+# ============================================================
+# EXPLICIT VALIDATION METRIC TESTS
+# ============================================================
+
+@pytest.fixture
+def registry_predictions():
+    # Small deterministic probability fixture, not training data.
+    return pd.DataFrame({
+        "actual_churn": [0, 0, 1, 1],
+        "xgboost_uncalibrated_probability": [0.1, 0.6, 0.7, 0.9],
+        "xgboost_sigmoid_probability": [0.1, 0.3, 0.4, 0.8],
+    })
+
+
+def test_registry_metrics_distinguish_probability_types(registry_predictions):
+    from src.registry_evaluation import calculate_registry_metrics
+
+    metrics = calculate_registry_metrics(registry_predictions, "xgboost", "sigmoid")
+    assert len(metrics) == 14
+    assert metrics["uncalibrated_validation_f1"] == pytest.approx(0.8)
+    assert metrics["calibrated_validation_f1"] == pytest.approx(2 / 3)
+    assert metrics["uncalibrated_validation_roc_auc"] == pytest.approx(1.0)
+    assert metrics["calibrated_validation_roc_auc"] == pytest.approx(1.0)
+    assert metrics["uncalibrated_validation_brier_score"] == pytest.approx(0.1175)
+    assert metrics["calibrated_validation_brier_score"] == pytest.approx(0.125)
+
+
+def test_registry_metrics_respect_threshold(registry_predictions):
+    from src.registry_evaluation import calculate_registry_metrics
+
+    metrics = calculate_registry_metrics(registry_predictions, "xgboost", "sigmoid", threshold=0.35)
+    assert metrics["calibrated_validation_f1"] == pytest.approx(1.0)
+
+
+def test_registry_metrics_reject_missing_columns(registry_predictions):
+    from src.registry_evaluation import calculate_registry_metrics
+
+    with pytest.raises(ValueError, match="Missing prediction columns"):
+        calculate_registry_metrics(registry_predictions.drop(columns=["actual_churn"]), "xgboost", "sigmoid")
+
+
+@pytest.fixture
+def enrichment_candidate():
+    return pd.DataFrame([{
+        "model": "xgboost", "version": "2",
+        "calibration_method": "sigmoid", "classification_threshold": 0.5,
+        "validation_f1": 0.8, "validation_roc_auc": 1.0,
+        "brier_score": 0.125,
+    }])
+
+
+def test_enrichment_preserves_legacy_metrics(enrichment_candidate, registry_predictions):
+    original = enrichment_candidate.copy(deep=True)
+    result = mlflow_promotion.enrich_validation_metrics(enrichment_candidate, registry_predictions)
+    pd.testing.assert_frame_equal(enrichment_candidate, original)
+    pd.testing.assert_frame_equal(result[original.columns], original)
+    assert result.iloc[0]["calibrated_validation_f1"] == pytest.approx(2 / 3)
+    assert result.iloc[0]["uncalibrated_validation_f1"] == pytest.approx(0.8)
+
+
+@pytest.mark.parametrize("column", ["validation_f1", "validation_roc_auc", "brier_score"])
+def test_enrichment_rejects_inconsistent_legacy_metrics(enrichment_candidate, registry_predictions, column):
+    enrichment_candidate[column] = 0.01
+    with pytest.raises(ValueError, match=f"Validation metric mismatch: {column}"):
+        mlflow_promotion.enrich_validation_metrics(enrichment_candidate, registry_predictions)
